@@ -23,7 +23,7 @@ export const pl = {
     3: "3 · średni",
     4: "4 · trudniejszy",
   },
-  unreviewed: "Napisane przez AI, niesprawdzone",
+  unreviewed: "Tekst AI, przed korektą",
   readingSettings: "Ustawienia czytania",
   stressMarks: "Akcenty",
   definitionsFirst: "Najpierw definicja",

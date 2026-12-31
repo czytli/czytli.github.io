@@ -25,7 +25,7 @@ export const en: Messages = {
     3: "3 · medium",
     4: "4 · harder",
   },
-  unreviewed: "Written by AI, not reviewed",
+  unreviewed: "AI text, not yet proofread",
   readingSettings: "Reading settings",
   stressMarks: "Stress marks",
   definitionsFirst: "Definition first",

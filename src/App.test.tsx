@@ -164,9 +164,7 @@ describe("reading settings", () => {
     expect(
       screen.getByText("Co jest prawdą?").closest("details"),
     ).not.toHaveAttribute("open");
-    expect(
-      screen.getByText("Napisane przez AI, niesprawdzone"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Tekst AI, przed korektą")).toBeInTheDocument();
   });
 });
 
