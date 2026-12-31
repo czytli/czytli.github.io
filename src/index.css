@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: light-dark(#1c2421, #e8eeeb);
+  background: light-dark(#fbfcfb, #141a18);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1.1;
+  color: light-dark(#1f6f5c, #7fd1bb);
+}
+
+p {
+  margin: 0;
+  font-size: 1.25rem;
+}
