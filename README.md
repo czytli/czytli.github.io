@@ -21,9 +21,21 @@ npm run dev
 | `npm test`             | Run the tests once                            |
 | `npm run test:watch`   | Run the tests in watch mode                   |
 | `npm run typecheck`    | Type-check only                               |
+| `npm run validate`     | Check all readings in `content/`              |
 | `npm run lint`         | Lint with Oxlint                              |
 | `npm run format`       | Format with Prettier                          |
 | `npm run format:check` | Check formatting without changing files       |
+
+## Readings
+
+Each reading is one self-contained file for one pair of languages:
+`content/<source>/<target>/<name>.json`, for example `content/pl/ru/klucz.json`
+for Polish speakers learning Russian. It appears at `/pl/ru/klucz/`.
+
+The format is described in [`src/domain/reading.ts`](src/domain/reading.ts) and,
+for users, on the "Create your own" page. Run `npm run validate` after a change.
+Versions of one reading for different source languages must have the same text
+and definitions; only the translations differ.
 
 ## Deployment
 

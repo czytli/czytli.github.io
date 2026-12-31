@@ -1,11 +1,14 @@
+import { useState } from "react";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { routes } from "./router.tsx";
+import { SettingsProvider } from "./settings/SettingsProvider.tsx";
+
 export function App() {
+  const [router] = useState(() => createBrowserRouter(routes));
   return (
-    <main>
-      <h1>czytli</h1>
-      <p>
-        A free, privacy-first web app for learning languages through the natural
-        method (comprehensible input).
-      </p>
-    </main>
+    <SettingsProvider>
+      <RouterProvider router={router} />
+    </SettingsProvider>
   );
 }

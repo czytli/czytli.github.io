@@ -11,19 +11,29 @@ czytli is a free, privacy-first web app for learning languages through the
 natural method (comprehensible input). It is frontend-only and is served as a
 static site at <https://czytli.github.io>.
 
-- **Target users:** TODO
+Work on one stage at a time and do not build ahead for later stages.
+
+- **Target users:** TODO (languages today: Polish and English speakers)
 - **Problem it solves:** TODO
-- **Core features, in priority order:** TODO
-- **Out of scope:** TODO
-- **Current status and next milestone:** TODO
+- **Core features, in priority order:** reading texts with explanations of every
+  word; reading aloud; later, the user's own readings and optional sync
+- **Out of scope:** accounts, payments, ads, tracking, spaced repetition, native
+  apps. No backend before stage 3
+- **Current status and next milestone:** stage 1 (reading ready-made texts) is
+  built and nothing is saved between visits. Next is stage 2 (localStorage, own
+  readings)
 
 ## Domain
 
-- **Languages taught:** TODO
-- **Interface languages:** TODO (currently English)
-- **How the natural method is applied here:** TODO
-- **Content sources and their licences:** TODO
-- **Glossary of project terms:** TODO
+- **Languages taught (target):** Russian, Italian
+- **Interface and translation languages (source):** Polish, English
+- **How the natural method is applied here:** a word is explained first in simple
+  words of the target language. The translation is a fallback, shown on request
+- **Content sources and their licences:** texts are written by AI and marked
+  `reviewed: false` until a person checks them. True stories list their sources.
+  Code and texts are MIT
+- **Glossary of project terms:** a _czytanka_ is a short reading; _source_ is the
+  reader's language; _target_ is the language being learned
 
 ## Tech stack
 
@@ -32,6 +42,7 @@ static site at <https://czytli.github.io>.
 | Runtime (dev)   | Node.js 26, pinned in `.nvmrc`            |
 | Package manager | npm, with a committed `package-lock.json` |
 | UI              | React 19                                  |
+| Routing         | React Router 8, as a library              |
 | Language        | TypeScript 7, `strict`                    |
 | Build           | Vite 8                                    |
 | Styling         | Plain CSS                                 |
@@ -40,7 +51,7 @@ static site at <https://czytli.github.io>.
 | Formatting      | Prettier, default settings                |
 | CI/CD, hosting  | GitHub Actions, GitHub Pages              |
 
-There is no router, state library or UI framework yet. Oxlint is used because
+There is no state library or UI framework. Do not add dependencies without need. Oxlint is used because
 `typescript-eslint` did not support TypeScript 7 when the project was set up.
 
 ## Commands
@@ -51,20 +62,42 @@ npm run dev           # development server
 npm test              # run tests once
 npm run lint          # lint; warnings fail
 npm run typecheck     # type-check
+npm run validate      # check all readings
 npm run format        # format all files
 npm run build         # type-check and build to dist/
 ```
 
-Before finishing a change, run `npm run format`, `npm run lint`, `npm test`
-and `npm run build`. CI runs the same checks.
+Before finishing a change, run `npm run format`, `npm run lint`,
+`npm run validate`, `npm test` and `npm run build`. CI runs the same checks.
 
 ## Layout
 
-- `src/main.tsx`: entry point
-- `src/App.tsx`: root component
-- `src/test/setup.ts`: test setup, loaded before every test file
-- `public/`: static files copied to the site root
+- `content/<source>/<target>/<name>.json`: the readings
+- `src/domain/reading.ts`: the reading format
+- `src/content/`: loading, word lookup and validation. `library.ts` is the only
+  place that knows where readings come from
+- `src/languages/<code>/`: everything specific to one target language
+- `src/i18n/`: interface texts
+- `src/pages/`, `src/components/`: the UI. `src/router.tsx` lists the routes
+- `src/speech/`: Web Speech API. `src/settings/`: settings kept in memory
+- `scripts/`: content check and the Vite plugin that builds the index of readings
+  and an HTML file for every address
+- `docs/prototype/`: the original prototype, for reference only
 - `.github/workflows/ci.yml`: checks and deployment
+
+## Readings
+
+- A reading is one file for one language pair and is self-contained: every word
+  of its title, sentences and definitions is described in that file. Do not add
+  shared dictionaries.
+- `words` holds the usual meaning of a form. A sentence or definition can
+  override it with its own `words`.
+- The ID is `<source>-<target>-<name>`. Names are permanent, because they are
+  part of the address.
+- Versions of a reading for different source languages must have identical text
+  and definitions. `npm run validate` checks this, so change all of them together.
+- Russian words with more than one vowel need a stress mark (U+0301), except ё.
+- Never set `reviewed` to `true` yourself; only a person can do that.
 
 ## Conventions
 
@@ -79,9 +112,13 @@ and `npm run build`. CI runs the same checks.
 
 - There is no backend. Everything in the build is public, so never add secrets.
 - Pushing to `main` deploys to production.
-- **Privacy rules (storage, analytics, third-party requests):** TODO
-- **Accessibility target:** TODO
-- **Supported browsers and devices:** TODO
+- **Privacy rules (storage, analytics, third-party requests):** no analytics and
+  no third-party requests; nothing is stored in stage 1. Some browser voices send
+  the text being read to their provider
+- Show data from readings only as text, never as HTML. Links must be `https:`.
+- **Accessibility target:** TODO (everything must work from the keyboard)
+- **Supported browsers and devices:** TODO (computers and phones, light and dark
+  theme)
 - **Offline support:** TODO
 
 ## Workflow
