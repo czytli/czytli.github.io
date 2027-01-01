@@ -4,6 +4,7 @@ import { useLanguages } from "../pages/useLanguages.ts";
 import { HELP_SLUG, pagePath } from "../routes.ts";
 import { useSettings } from "../settings/settings.ts";
 import type { Speech } from "../speech/useSpeech.ts";
+import { SettingToggle } from "./SettingToggle.tsx";
 
 interface Props {
   speech: Speech;
@@ -15,25 +16,18 @@ export function ReaderToolbar({ speech, onReadAll }: Props) {
   const { settings, update } = useSettings();
   const { status, voices, voice, speaking, speak, stop } = speech;
 
-  const toggle = (
-    label: string,
-    key: "definitionsFirst" | "stressMarks" | "sentenceTranslations",
-  ) => (
-    <button
-      type="button"
-      aria-pressed={settings[key]}
-      onClick={() => update({ [key]: !settings[key] })}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <section className="toolbar" aria-label={t.readingSettings}>
       <div className="toolbar-row">
-        {toggle(t.definitionsFirst, "definitionsFirst")}
-        {toggle(t.sentenceTranslations, "sentenceTranslations")}
-        {target.hasStressMarks && toggle(t.stressMarks, "stressMarks")}
+        <SettingToggle setting="definitionsFirst">
+          {t.definitionsFirst}
+        </SettingToggle>
+        <SettingToggle setting="sentenceTranslations">
+          {t.sentenceTranslations}
+        </SettingToggle>
+        {target.hasStressMarks && (
+          <SettingToggle setting="stressMarks">{t.stressMarks}</SettingToggle>
+        )}
       </div>
       {voice && (
         <div className="toolbar-row">

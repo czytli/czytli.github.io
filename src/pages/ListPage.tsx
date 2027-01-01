@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { UnreviewedBadge } from "../components/UnreviewedBadge.tsx";
+import { ReadingBadges } from "../components/ReadingBadges.tsx";
 import { listReadings } from "../content/library.ts";
+import { readingId } from "../domain/reading.ts";
 import { languageName } from "../i18n/index.ts";
 import { pagePath } from "../routes.ts";
 import { useReadMarks } from "../storage/useStorage.ts";
@@ -29,12 +30,12 @@ export function ListPage() {
             </h2>
             <p>
               {reading.titleTranslation} · {t.levels[reading.level]}
-              {readMarks[`${source}-${target.code}-${reading.slug}`] && (
+              {readMarks[readingId(source, target.code, reading.slug)] && (
                 <strong> · ✓ {t.read}</strong>
               )}
             </p>
             <p>{reading.description}</p>
-            {!reading.reviewed && <UnreviewedBadge text={t.unreviewed} />}
+            <ReadingBadges reviewed={reading.reviewed} t={t} />
           </li>
         ))}
       </ul>

@@ -75,10 +75,13 @@ describe("build", () => {
     write("main.js", 'import list from "virtual:readings"; console.log(list);');
   });
 
-  it("writes a page for a reading", async () => {
+  it("writes a page for every address", async () => {
     write("content/pl/ru/kot.json", example);
     await run();
-    expect(existsSync(join(root, "dist/pl/ru/kot/index.html"))).toBe(true);
+    const pages = ["", "kot/", "words/", "help/", "create/"];
+    const isMissing = (page: string) =>
+      !existsSync(join(root, `dist/pl/ru/${page}index.html`));
+    expect(pages.filter(isMissing)).toEqual([]);
   });
 
   it("fails with the real problem when a reading is invalid", async () => {

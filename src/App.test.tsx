@@ -1,18 +1,9 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { App } from "./App.tsx";
+import { openApp as open } from "./test/app.tsx";
 import { stubSpeech } from "./test/speech.ts";
 
 const RUSSIAN_VOICE = { name: "Google русский", lang: "ru-RU" };
-
-async function open(path: string) {
-  window.history.replaceState(null, "", path);
-  const user = userEvent.setup();
-  render(<App />);
-  await screen.findByRole("heading", { level: 1 });
-  return user;
-}
 
 const word = (name: string, index = 0) =>
   screen.getAllByRole("button", { name })[index]!;
@@ -159,12 +150,12 @@ describe("reading settings", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("keeps the facts folded and marks unreviewed texts", async () => {
+  it("keeps the facts folded and says the text is from AI", async () => {
     await open("/pl/ru/klucz/");
     expect(
       screen.getByText("Co jest prawdą?").closest("details"),
     ).not.toHaveAttribute("open");
-    expect(screen.getByText("Tekst AI, przed korektą")).toBeInTheDocument();
+    expect(screen.getByText("Wygenerowane przez AI")).toBeInTheDocument();
   });
 });
 
@@ -180,6 +171,17 @@ describe("reading aloud", () => {
     expect(spoken[1]?.rate).toBe(0.7);
     await user.click(screen.getByRole("button", { name: /Stop/ }));
     expect(speechSynthesis.cancel).toHaveBeenCalled();
+  });
+
+  it("turns Stop off when the reading ends", async () => {
+    const spoken = stubSpeech([RUSSIAN_VOICE]);
+    const user = await open("/pl/ru/klucz/");
+    await user.click(screen.getByRole("button", { name: /Czytaj całość/ }));
+    const stop = screen.getByRole("button", { name: /Stop/ });
+    expect(stop).toBeEnabled();
+    const last = spoken.at(-1)!;
+    act(() => last.onend?.(new Event("end") as SpeechSynthesisEvent));
+    expect(stop).toBeDisabled();
   });
 
   it("reads a word, its definition and the sentence", async () => {
@@ -221,5 +223,23 @@ describe("creating a reading", () => {
     expect(prompt).toHaveTextContent("włoski");
     await user.click(screen.getByRole("button", { name: "Kopiuj prompt" }));
     expect(await navigator.clipboard.readText()).toContain("stary zegar");
+  });
+  it("says when the prompt could not be copied", async () => {
+    const user = await open("/pl/it/create/");
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error());
+    await user.click(screen.getByRole("button", { name: "Kopiuj prompt" }));
+    expect(
+      await screen.findByText(/Nie udało się skopiować/),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("help", () => {
+  it("explains where the user's data is kept", async () => {
+    await open("/pl/it/help/");
+    expect(
+      screen.getByRole("heading", { name: "Twoje dane" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/są tylko w tej przeglądarce/)).toBeInTheDocument();
   });
 });

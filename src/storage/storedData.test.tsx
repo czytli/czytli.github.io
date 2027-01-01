@@ -1,22 +1,13 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, waitFor, within } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "../App.tsx";
+import { openApp as open } from "../test/app.tsx";
+import { stubSpeech } from "../test/speech.ts";
 import type { SavedWord } from "./data.ts";
-
-/** Like opening the address in a new tab. */
-async function open(path: string) {
-  cleanup();
-  window.history.replaceState(null, "", path);
-  const user = userEvent.setup();
-  render(<App />);
-  await screen.findByRole("heading", { level: 1 });
-  return user;
-}
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
-async function save(user: ReturnType<typeof userEvent.setup>, word: string) {
+async function save(user: UserEvent, word: string) {
   await user.click(screen.getAllByRole("button", { name: word })[0]!);
   await user.click(button(/Zapisz słowo/));
   await user.keyboard("{Escape}");
@@ -52,6 +43,22 @@ describe("settings", () => {
       "aria-pressed",
       "false",
     );
+  });
+
+  it("include the voice and speed", async () => {
+    stubSpeech([
+      { name: "Google русский", lang: "ru-RU" },
+      { name: "Milena", lang: "ru-RU" },
+    ]);
+    const user = await open("/pl/ru/klucz/");
+    const other = screen
+      .getAllByRole<HTMLOptionElement>("option", { name: /ru-RU/ })
+      .find((option) => !option.selected)!;
+    await user.selectOptions(screen.getByLabelText("Głos"), other);
+    await user.selectOptions(screen.getByLabelText("Tempo"), "wolno");
+    await open("/pl/ru/klucz/");
+    expect(screen.getByLabelText("Głos")).toHaveValue(other.value);
+    expect(screen.getByLabelText("Tempo")).toHaveDisplayValue("wolno");
   });
 
   it("fall back to the defaults where the saved ones are damaged", async () => {
@@ -95,9 +102,8 @@ describe("my words", () => {
     for (const text of [
       "ста́нции",
       "[stancyi]",
-      "stacji",
       "Ме́сто, где стои́т по́езд.",
-      "Wiktor stoi na stacji metra.",
+      "„Ви́ктор стои́т на ста́нции метро́.”",
     ]) {
       expect(group).toHaveTextContent(text);
     }
@@ -124,6 +130,21 @@ describe("my words", () => {
     expect(JSON.parse(localStorage.getItem("czytli.words")!).data).toEqual({});
   });
 
+  it("highlights saved words in the text, only with the saved meaning", async () => {
+    let user = await open("/pl/ru/klucz/");
+    await save(user, "Идёт");
+    user = await open("/pl/ru/klucz/");
+    const [snowing] = screen.getAllByRole("button", { name: "Идёт" });
+    expect(snowing).toHaveClass("saved");
+    // The same form, but about a train.
+    expect(screen.getAllByRole("button", { name: "идёт" })[0]).not.toHaveClass(
+      "saved",
+    );
+    await user.click(snowing!);
+    await user.click(button(/Usuń z moich słów/));
+    expect(snowing).not.toHaveClass("saved");
+  });
+
   it("groups words by reading, the last used first", async () => {
     const words = [
       savedWord({}),
@@ -136,6 +157,7 @@ describe("my words", () => {
       }),
       savedWord({ id: "c", text: "casa" }),
       savedWord({ id: "d", source: "en", text: "altro" }),
+      savedWord({ id: "e", target: "ru", text: "кот" }),
     ];
     store("words", Object.fromEntries(words.map((word) => [word.id, word])));
     await open("/pl/it/words/");
@@ -145,6 +167,24 @@ describe("my words", () => {
         .map((heading) => heading.textContent),
     ).toEqual(["Il gatto nero Moja historia", "La mia storia Moja historia"]);
     expect(screen.queryByText("altro")).not.toBeInTheDocument();
+    expect(screen.queryByText("кот")).not.toBeInTheDocument();
+  });
+
+  it("lists words of one reading in the order of saving", async () => {
+    store("words", {
+      b: savedWord({
+        id: "b",
+        text: "secondo",
+        updatedAt: "2027-01-02T00:00:00.000Z",
+      }),
+      a: savedWord({ id: "a", text: "primo" }),
+    });
+    await open("/pl/it/words/");
+    expect(
+      screen
+        .getAllByRole("button", { name: /^Usuń: / })
+        .map((element) => element.getAttribute("aria-label")),
+    ).toEqual(["Usuń: primo", "Usuń: secondo"]);
   });
 
   it("keeps words of a reading that no longer exists", async () => {
@@ -156,27 +196,86 @@ describe("my words", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("hides meanings and reveals them one by one", async () => {
+  it("shows the definition, and the translation only on request", async () => {
     store("words", {
-      a: savedWord({}),
+      a: savedWord({ def: "Un animale.", sentenceTr: "Mam kota." }),
       b: savedWord({ id: "b", text: "cane", tr: "pies" }),
     });
     const user = await open("/pl/it/words/");
-    await user.click(button("Zakryj znaczenia"));
+    expect(screen.getByText("Un animale.")).toBeInTheDocument();
     expect(screen.queryByText("kot")).not.toBeInTheDocument();
-    await user.click(button("Pokaż znaczenie: gatto"));
+    expect(screen.queryByText("Mam kota.")).not.toBeInTheDocument();
+    await user.click(button("Tłumaczenie: gatto"));
     expect(screen.getByText("kot")).toBeInTheDocument();
     expect(screen.queryByText("pies")).not.toBeInTheDocument();
+    await user.click(button("Tłumaczenie: gatto"));
+    expect(screen.queryByText("kot")).not.toBeInTheDocument();
+  });
+
+  it("shows or hides each part for all words, and remembers it", async () => {
+    store("words", {
+      a: savedWord({ def: "Un animale." }),
+      b: savedWord({ id: "b", text: "cane", tr: "pies" }),
+    });
+    let user = await open("/pl/it/words/");
+    await user.click(button("Tłumaczenia"));
+    await user.click(button("Definicje"));
+    user = await open("/pl/it/words/");
+    expect(screen.getByText("kot")).toBeInTheDocument();
+    expect(screen.getByText("pies")).toBeInTheDocument();
+    expect(screen.queryByText("Un animale.")).not.toBeInTheDocument();
+    await user.click(button("Definicja: gatto"));
+    expect(screen.getByText("Un animale.")).toBeInTheDocument();
+    // Nothing to reveal where there is no definition.
+    expect(
+      screen.queryByRole("button", { name: "Definicja: cane" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides revealed parts again after a switch is used", async () => {
+    store("words", { a: savedWord({}) });
+    const user = await open("/pl/it/words/");
+    await user.click(button("Tłumaczenie: gatto"));
+    await user.click(button("Tłumaczenia"));
+    expect(screen.getByText("kot")).toBeInTheDocument();
+    await user.click(button("Tłumaczenia"));
+    expect(screen.queryByText("kot")).not.toBeInTheDocument();
+  });
+
+  it("hides stress marks when they are turned off", async () => {
+    const word = savedWord({
+      target: "ru",
+      text: "ко́шка",
+      def: "Э́то живо́тное.",
+      sentence: "Ко́шка спит.",
+    });
+    store("words", { a: word });
+    store("settings", { value: { stressMarks: false } });
+    await open("/pl/ru/words/");
+    for (const text of ["кошка", "Это животное.", "„Кошка спит.”"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  });
+
+  it("does not offer to undo after the language changes", async () => {
+    store("words", { a: savedWord({}) });
+    const user = await open("/pl/it/words/");
+    await user.click(button("Usuń: gatto"));
+    await user.selectOptions(screen.getByLabelText("Uczę się"), "ru");
+    await waitFor(() => expect(location.pathname).toBe("/pl/ru/words/"));
+    expect(
+      screen.queryByRole("button", { name: "Cofnij" }),
+    ).not.toBeInTheDocument();
   });
 
   it("deletes a word and can undo it", async () => {
     store("words", { a: savedWord({}) });
     const user = await open("/pl/it/words/");
     await user.click(button("Usuń: gatto"));
-    expect(screen.queryByText("Ho un gatto.")).not.toBeInTheDocument();
+    expect(screen.queryByText("„Ho un gatto.”")).not.toBeInTheDocument();
     expect(button("Cofnij")).toHaveFocus();
     await user.click(button("Cofnij"));
-    expect(screen.getByText("Ho un gatto.")).toBeInTheDocument();
+    expect(screen.getByText("„Ho un gatto.”")).toBeInTheDocument();
   });
 });
 
@@ -194,5 +293,18 @@ describe("storage problems", () => {
     setItem.mockRestore();
     await user.click(button("Oznacz jako nieprzeczytane"));
     expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+  });
+  it("say when the browser blocks saving", async () => {
+    const user = await open("/pl/ru/klucz/");
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("no", "SecurityError");
+      });
+    await user.click(button("Oznacz jako przeczytane"));
+    expect(screen.getByRole("alert")).toHaveTextContent(/nie pozwala/);
+    // Saving again leaves nothing unsaved for the next test.
+    setItem.mockRestore();
+    await user.click(button("Oznacz jako nieprzeczytane"));
   });
 });

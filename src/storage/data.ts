@@ -1,6 +1,10 @@
-import { wordKey, type WordToken } from "../content/resolve.ts";
+import { definitionText, wordKey, type WordToken } from "../content/resolve.ts";
 import type { Reading } from "../domain/reading.ts";
-import { DEFAULT_SETTINGS, type Settings } from "../settings/defaults.ts";
+import {
+  DEFAULT_SETTINGS,
+  type Settings,
+  type SwitchSetting,
+} from "../settings/defaults.ts";
 import { createEntry } from "./storage.ts";
 
 /** Everything saved has a permanent ID and the time of its last change. */
@@ -87,9 +91,7 @@ const parseRecords =
 
 function parseSettings(data: unknown): StoredSettings {
   const stored = isObject(data) && isObject(data.value) ? data.value : {};
-  const flag = (
-    key: "definitionsFirst" | "stressMarks" | "sentenceTranslations",
-  ) => {
+  const flag = (key: SwitchSetting) => {
     const value = stored[key];
     return typeof value === "boolean" ? value : DEFAULT_SETTINGS[key];
   };
@@ -103,6 +105,8 @@ function parseSettings(data: unknown): StoredSettings {
       definitionsFirst: flag("definitionsFirst"),
       stressMarks: flag("stressMarks"),
       sentenceTranslations: flag("sentenceTranslations"),
+      wordDefinitions: flag("wordDefinitions"),
+      wordTranslations: flag("wordTranslations"),
       rate:
         typeof stored.rate === "number" ? stored.rate : DEFAULT_SETTINGS.rate,
       voices: Object.fromEntries(
@@ -159,7 +163,7 @@ export function saveWord(
     text,
     tr: word.tr,
     lemma: word.lemma,
-    def: typeof word.def === "object" ? word.def.text : word.def,
+    def: definitionText(word),
     say: word.say,
     pron: word.pron,
     next,

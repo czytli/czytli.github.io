@@ -74,3 +74,17 @@ export interface ReadingSummary {
   titleTranslation: string;
   description: string;
 }
+
+export const readingId = (
+  source: string,
+  target: string,
+  slug: string,
+): string => `${source}-${target}-${slug}`;
+
+/** The part of the ID used in the address. */
+export const readingSlug = ({
+  id,
+  source,
+  target,
+}: Pick<Reading, "id" | "source" | "target">): string =>
+  id.slice(readingId(source, target, "").length);

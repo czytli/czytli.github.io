@@ -72,9 +72,14 @@ describe("validateReading", () => {
     ).toContain("needs say");
   });
 
-  it("does not allow a name used by another page", () => {
-    expect(problemsAfter((r) => (r.id = "pl-ru-help"))).toContain("reserved");
-  });
+  it.each(["help", "create", "words"])(
+    "does not allow the name %s, used by another page",
+    (slug) => {
+      expect(problemsAfter((r) => (r.id = `pl-ru-${slug}`))).toContain(
+        "reserved",
+      );
+    },
+  );
 
   it("points out unused words", () => {
     expect(problemsAfter((r) => (r.words["нет"] = { tr: "nie" }))).toContain(

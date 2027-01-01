@@ -6,6 +6,8 @@
   --dim: light-dark(#52625f, #9aaca9);
   --line: light-dark(#c6d0ce, #33443f);
   --accent: light-dark(#a3231b, #ff9385);
+  --highlight: light-dark(#f6e6a8, #4a4220);
+  --highlight-line: light-dark(#a87f00, #d9b84a);
   --bubble: light-dark(#172322, #e8efed);
   --bubble-ink: light-dark(#f2f6f5, #142120);
   --bubble-dim: light-dark(#a9bab7, #4d5d5a);
@@ -169,6 +171,12 @@ label {
   color: var(--dim);
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .badge {
   display: inline-block;
   padding: 0.1rem 0.6rem;
@@ -287,6 +295,11 @@ pre,
   border-radius: 3px;
 }
 
+.word.saved {
+  background: var(--highlight);
+  box-shadow: 0 2px var(--highlight-line);
+}
+
 .word:hover,
 .word.active {
   color: var(--background);
@@ -384,9 +397,11 @@ pre,
   color: var(--dim);
 }
 
-.saved-word > button,
-.saved-meaning {
-  margin-top: 0.35rem;
+.saved-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  font-size: 0.9rem;
 }
 
 .undo:not(:empty) {
@@ -494,6 +509,10 @@ pre,
 }
 
 @media (width < 40rem) {
+  .saved-actions {
+    flex-direction: column;
+  }
+
   .language-pickers {
     margin-left: 0;
   }

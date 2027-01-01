@@ -1,4 +1,4 @@
-import type { Reading } from "../domain/reading.ts";
+import { type Reading, readingId } from "../domain/reading.ts";
 import type { SourceCode } from "../languages/index.ts";
 
 type Texts = Record<SourceCode, string>;
@@ -58,7 +58,7 @@ export function exampleReading(source: SourceCode, target: string): Reading {
   if (!texts) throw new Error(`No example for "${target}"`);
   return {
     format: 1,
-    id: `${source}-${target}-${texts.slug}`,
+    id: readingId(source, target, texts.slug),
     source,
     target,
     level: 1,

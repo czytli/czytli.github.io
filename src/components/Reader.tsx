@@ -15,13 +15,13 @@ import {
 } from "../content/resolve.ts";
 import type { Reading, Sentence } from "../domain/reading.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
-import { useSettings } from "../settings/settings.ts";
+import { useSettings, useStressDisplay } from "../settings/settings.ts";
 import { useSpeech } from "../speech/useSpeech.ts";
 import { setRead } from "../storage/data.ts";
-import { useReadMarks } from "../storage/useStorage.ts";
+import { useIsWordSaved, useReadMarks } from "../storage/useStorage.ts";
 import { FactsBox } from "./FactsBox.tsx";
 import { ReaderToolbar } from "./ReaderToolbar.tsx";
-import { UnreviewedBadge } from "./UnreviewedBadge.tsx";
+import { ReadingBadges } from "./ReadingBadges.tsx";
 import { WordBubble } from "./WordBubble.tsx";
 
 /** The title is sentence 0, the text starts with sentence 1. */
@@ -43,6 +43,8 @@ export function Reader({ reading }: { reading: Reading }) {
   const { target, t } = useLanguages();
   const { settings } = useSettings();
   const speech = useSpeech(target);
+  const display = useStressDisplay(target);
+  const isWordSaved = useIsWordSaved(reading);
   const isRead = reading.id in useReadMarks();
   const bubbleId = useId();
   const textRef = useRef<HTMLElement>(null);
@@ -116,7 +118,7 @@ export function Reader({ reading }: { reading: Reading }) {
       return (
         <span
           key={key}
-          className={isActive ? "word active" : "word"}
+          className={`word${isWordSaved(token) ? " saved" : ""}${isActive ? " active" : ""}`}
           // Unlike a button, a span wraps and can be selected like normal text.
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="button"
@@ -148,7 +150,7 @@ export function Reader({ reading }: { reading: Reading }) {
             if (!pinned && event.pointerType === "mouse") setActive(null);
           }}
         >
-          {settings.stressMarks ? token.text : target.stripStress(token.text)}
+          {display(token.text)}
         </span>
       );
     });
@@ -184,7 +186,7 @@ export function Reader({ reading }: { reading: Reading }) {
           <br />
           {reading.description}
         </p>
-        {!reading.reviewed && <UnreviewedBadge text={t.unreviewed} />}
+        <ReadingBadges reviewed={reading.reviewed} t={t} />
         <p className="hint">
           {settings.definitionsFirst ? t.hintDefinition : t.hintTranslation}{" "}
           <span className="keyboard-hint">{t.hintKeyboard}</span>

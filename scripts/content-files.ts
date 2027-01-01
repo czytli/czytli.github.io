@@ -1,7 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { compareVersions, validateReading } from "../src/content/validate.ts";
-import type { Reading, ReadingSummary } from "../src/domain/reading.ts";
+import {
+  type Reading,
+  readingSlug,
+  type ReadingSummary,
+} from "../src/domain/reading.ts";
 
 export const CONTENT_DIR = join(import.meta.dirname, "..", "content");
 
@@ -41,10 +45,7 @@ export function readContent(directory = CONTENT_DIR): {
     if (reading.id !== expected) {
       problems.push(`${name}: id must be "${expected}"`);
     }
-    const slug = reading.id.slice(
-      `${reading.source}-${reading.target}-`.length,
-    );
-    files.push({ path: name, slug, reading });
+    files.push({ path: name, slug: readingSlug(reading), reading });
   }
 
   const versions = Map.groupBy(

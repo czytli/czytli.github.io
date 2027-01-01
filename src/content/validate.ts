@@ -1,6 +1,7 @@
 import {
   FORMAT_VERSION,
   type Reading,
+  readingId,
   type Sentence,
   type Word,
 } from "../domain/reading.ts";
@@ -11,8 +12,10 @@ import {
 } from "../languages/index.ts";
 import { RESERVED_SLUGS } from "../routes.ts";
 import {
+  definitionText,
   resolveDefinition,
   resolveSentence,
+  spelledSound,
   type Token,
   wordKey,
 } from "./resolve.ts";
@@ -147,7 +150,7 @@ function checkShape(value: Json, report: Report) {
   if (!findTargetLanguage(value.target as string)) {
     report("target", "is not known");
   }
-  const prefix = `${String(value.source)}-${String(value.target)}-`;
+  const prefix = readingId(String(value.source), String(value.target), "");
   const id = isText(value.id) ? value.id : "";
   const slug = id.startsWith(prefix) ? id.slice(prefix.length) : "";
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
@@ -200,7 +203,7 @@ function checkMeanings(
       if (/\d/.test(text) && !word.say) {
         report(where, `"${text}" needs say: the number written in words`);
       }
-      const spelling = language.checkWord(word.pron ?? word.say ?? text);
+      const spelling = language.checkWord(spelledSound(text, word));
       if (spelling) report(where, spelling);
       if (checked.has(word)) continue;
       checked.add(word);
@@ -261,8 +264,8 @@ export function compareVersions(a: Reading, b: Reading): string[] {
     [reading.title, ...reading.paragraphs.flat()].map((sentence) =>
       resolveSentence(sentence, reading, language).map((token) => {
         if (typeof token === "string") return token;
-        const { lemma, def, say, pron } = token.word ?? {};
-        const text = typeof def === "object" ? def.text : def;
+        const { lemma, say, pron } = token.word ?? {};
+        const text = definitionText(token.word);
         return JSON.stringify([token.text, lemma, text, say, pron]);
       }),
     );

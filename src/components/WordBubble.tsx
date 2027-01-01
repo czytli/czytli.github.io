@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  definitionText,
   resolveDefinition,
+  spelledSound,
   spokenText,
   type WordToken,
 } from "../content/resolve.ts";
 import type { Reading, Sentence } from "../domain/reading.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
-import { useSettings } from "../settings/settings.ts";
+import { useSettings, useStressDisplay } from "../settings/settings.ts";
 import type { Speech } from "../speech/useSpeech.ts";
 import { removeWord, savedWordId, saveWord } from "../storage/data.ts";
-import { useSavedWords } from "../storage/useStorage.ts";
+import { useIsWordSaved } from "../storage/useStorage.ts";
 import { Pronunciation } from "./Pronunciation.tsx";
 
 const GAP = 8;
@@ -45,6 +47,7 @@ export function WordBubble({
 }: Props) {
   const { source, target, t } = useLanguages();
   const { settings } = useSettings();
+  const display = useStressDisplay(target);
   /** The word from the text, then words opened from definitions. */
   const [trail, setTrail] = useState([{ token, revealed: false }]);
   const [position, setPosition] = useState({ left: 0, top: 0 });
@@ -52,20 +55,17 @@ export function WordBubble({
 
   const current = trail.at(-1)!;
   const { word } = current.token;
-  const savedId = word && savedWordId(reading, current.token.text, word.tr);
-  const isSaved = Object.hasOwn(useSavedWords(), savedId ?? "");
+  const isSaved = useIsWordSaved(reading)(current.token);
   const definition =
     word && settings.definitionsFirst
       ? resolveDefinition(word, reading, target)
       : null;
   const showsTranslation = !definition || current.revealed;
   const pronunciation = target.pronounce(
-    word?.pron ?? word?.say ?? current.token.text,
+    spelledSound(current.token.text, word),
     current.token.next,
     source,
   );
-  const display = (text: string) =>
-    settings.stressMarks ? text : target.stripStress(text);
 
   // Placed in the page, not the window, so that it scrolls with the text.
   useLayoutEffect(() => {
@@ -93,11 +93,11 @@ export function WordBubble({
   }, [pinned, trail]);
 
   const save = () => {
-    const def = trail.at(-2)?.token.word?.def;
+    const definition = definitionText(trail.at(-2)?.token.word ?? null);
     saveWord(
       reading,
       current.token,
-      def ? { text: typeof def === "string" ? def : def.text } : sentence,
+      definition ? { text: definition } : sentence,
     );
   };
 
@@ -204,10 +204,16 @@ export function WordBubble({
                 : t.translateSentence}
             </button>
           )}
-          {savedId && (
+          {word && (
             <button
               type="button"
-              onClick={() => (isSaved ? removeWord(savedId) : save())}
+              onClick={() =>
+                isSaved
+                  ? removeWord(
+                      savedWordId(reading, current.token.text, word.tr),
+                    )
+                  : save()
+              }
             >
               {isSaved ? `★ ${t.unsaveWord}` : `☆ ${t.saveWord}`}
             </button>

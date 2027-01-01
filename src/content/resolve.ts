@@ -19,6 +19,15 @@ export const wordKey = (form: string): string =>
 const own = <T>(map: Record<string, T>, key: string): T | undefined =>
   Object.hasOwn(map, key) ? map[key] : undefined;
 
+/** How a word is read, in letters: its own text unless described otherwise. */
+export const spelledSound = (
+  text: string,
+  word: Pick<Word, "pron" | "say"> | null,
+): string => word?.pron ?? word?.say ?? text;
+
+export const definitionText = (word: Word | null): string | undefined =>
+  typeof word?.def === "object" ? word.def.text : word?.def;
+
 /** Splits a text into words and finds meanings, the closest scope first. */
 export function resolveText(
   text: string,
@@ -53,9 +62,7 @@ export function resolveText(
   const words = tokens.filter((token) => typeof token !== "string");
   words.forEach((token, i) => {
     const following = words[i + 1];
-    token.next =
-      following &&
-      (following.word?.pron ?? following.word?.say ?? following.text);
+    token.next = following && spelledSound(following.text, following.word);
   });
   return tokens;
 }
