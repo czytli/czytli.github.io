@@ -10,11 +10,17 @@ import { CreatePage } from "./pages/CreatePage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
 import { HelpPage } from "./pages/HelpPage.tsx";
 import { ListPage } from "./pages/ListPage.tsx";
-import { readingLoader } from "./pages/readingLoader.ts";
+import { ownReadingLoader, readingLoader } from "./pages/readingLoader.ts";
 import { ReadingPage } from "./pages/ReadingPage.tsx";
 import { preferredSource } from "./pages/useLanguages.ts";
 import { WordsPage } from "./pages/WordsPage.tsx";
-import { CREATE_SLUG, HELP_SLUG, listPath, WORDS_SLUG } from "./routes.ts";
+import {
+  CREATE_SLUG,
+  HELP_SLUG,
+  listPath,
+  OWN_SLUG,
+  WORDS_SLUG,
+} from "./routes.ts";
 
 const notFound = () => new Response(null, { status: 404 });
 
@@ -48,6 +54,11 @@ export const routes: RouteObject[] = [
               { path: WORDS_SLUG, Component: WordsPage },
               { path: HELP_SLUG, Component: HelpPage },
               { path: CREATE_SLUG, Component: CreatePage },
+              {
+                path: `${OWN_SLUG}/:slug`,
+                Component: ReadingPage,
+                loader: ownReadingLoader,
+              },
               {
                 path: ":slug",
                 Component: ReadingPage,

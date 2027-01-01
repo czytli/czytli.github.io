@@ -214,13 +214,14 @@ describe("reading aloud", () => {
 });
 
 describe("creating a reading", () => {
-  it("says it is not available yet and prepares a prompt", async () => {
+  it("prepares a prompt", async () => {
     const user = await open("/pl/it/create/");
-    expect(screen.getByText(/nie jest jeszcze dostępna/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Temat"), "stary zegar");
     const prompt = screen.getByRole("textbox", { name: "Prompt dla AI" });
     expect(prompt).toHaveTextContent("Temat: stary zegar");
     expect(prompt).toHaveTextContent("włoski");
+    expect(prompt).toHaveTextContent("jako plik JSON do pobrania");
+    expect(prompt).toHaveTextContent("pl-it-kot.json");
     await user.click(screen.getByRole("button", { name: "Kopiuj prompt" }));
     expect(await navigator.clipboard.readText()).toContain("stary zegar");
   });

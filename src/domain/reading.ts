@@ -88,3 +88,26 @@ export const readingSlug = ({
   target,
 }: Pick<Reading, "id" | "source" | "target">): string =>
   id.slice(readingId(source, target, "").length);
+
+/**
+ * ID of a reading added by the user. It is random, so it never equals the ID of
+ * a built-in reading or of a reading with the same name on another device.
+ */
+export const newOwnReadingId = (): string =>
+  `own-${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")}`;
+
+export const summarizeReading = (
+  reading: Reading,
+  slug: string,
+): ReadingSummary => ({
+  slug,
+  source: reading.source,
+  target: reading.target,
+  level: reading.level,
+  reviewed: reading.reviewed,
+  title: reading.title.text,
+  titleTranslation: reading.title.tr,
+  description: reading.description,
+});

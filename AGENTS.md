@@ -20,8 +20,8 @@ Work on one stage at a time and do not build ahead for later stages.
 - **Out of scope:** accounts, payments, ads, tracking, spaced repetition, native
   apps. No backend before stage 3
 - **Current status and next milestone:** stage 1 (reading ready-made texts)
-  and step 2a (saving settings, finished readings and words) are built. Next are
-  2b (own readings) and 2c (export, import, links)
+  and steps 2a (saving settings, finished readings and words) and 2b (own
+  readings) are built. Next is 2c (export, import, links)
 
 ## Domain
 
@@ -74,14 +74,16 @@ Before finishing a change, run `npm run format`, `npm run lint`,
 
 - `content/<source>/<target>/<name>.json`: the readings
 - `src/domain/reading.ts`: the reading format
-- `src/content/`: loading, word lookup and validation. `library.ts` is the only
-  place that knows where readings come from
+- `src/content/`: loading, word lookup and validation. `library.ts` loads
+  built-in readings; `importReading.ts` and `problems.ts` handle readings added by
+  users
 - `src/languages/<code>/`: everything specific to one target language
 - `src/i18n/`: interface texts
 - `src/pages/`, `src/components/`: the UI. `src/router.tsx` lists the routes
 - `src/speech/`: Web Speech API. `src/settings/`: reading settings
 - `src/storage/`: data saved in the browser. `storage.ts` is the only place that
-  touches localStorage, `data.ts` defines what is saved
+  touches localStorage, `data.ts` defines what is saved,
+  `ownReadings.ts` keeps the readings added by users, compressed
 - `scripts/`: content check and the Vite plugin that builds the index of readings
   and an HTML file for every address
 - `docs/prototype/`: the original prototype, for reference only
@@ -94,10 +96,15 @@ Before finishing a change, run `npm run format`, `npm run lint`,
   shared dictionaries.
 - `words` holds the usual meaning of a form. A sentence or definition can
   override it with its own `words`.
-- The ID is `<source>-<target>-<name>`. Names are permanent, because they are
+- Readings added by users are kept in their browser, at
+  `/<source>/<target>/own/<name>/`, with a random ID (`own-…`). Use the ID, never
+  the name, to refer to a reading in saved data.
+- The ID of a built-in reading is `<source>-<target>-<name>`. Names are permanent, because they are
   part of the address.
 - Versions of a reading for different source languages must have identical text
   and definitions. `npm run validate` checks this, so change all of them together.
+- Readings added by users may have undescribed words; built-in ones may not. The
+  AI prompt asks only for words of the text, and a second message for the rest.
 - Russian words with more than one vowel need a stress mark (U+0301), except ё.
 - Never set `reviewed` to `true` yourself; only a person can do that.
 

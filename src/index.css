@@ -234,17 +234,17 @@ pre,
   border-top: 1px solid var(--line);
 }
 
-.reading-list h2 {
+.reading-list :is(h2, h3) {
   margin: 0;
   font-size: 1.35rem;
 }
 
-.reading-list h2 a {
+.reading-list :is(h2, h3) a {
   color: inherit;
 }
 
 /* The whole row opens the reading. */
-.reading-list h2 a::after {
+.reading-list :is(h2, h3) a::after {
   position: absolute;
   inset: 0;
   content: "";
@@ -256,6 +256,40 @@ pre,
 
 .reading-list p {
   margin: 0.15rem 0;
+}
+
+/* Above the link that covers the row. */
+.remove-reading {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* Adding a reading */
+
+.drop-zone {
+  padding: 0 1rem 0.75rem;
+  margin-block: 2rem;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+}
+
+.drop-zone.dragging {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.drop-zone .toolbar-row {
+  margin-top: 0.5rem;
+}
+
+.outcome {
+  overflow-wrap: anywhere;
+}
+
+.outcome h3 {
+  margin: 0;
 }
 
 /* Reader */
@@ -393,6 +427,11 @@ pre,
   font-size: 1.25rem;
 }
 
+.say-word {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.85rem;
+}
+
 .saved-word .saved-sentence {
   color: var(--dim);
 }
@@ -460,8 +499,12 @@ pre,
 
 .pronunciation u {
   font-weight: 700;
-  color: var(--bubble-accent);
+  color: var(--accent);
   text-underline-offset: 3px;
+}
+
+.bubble .pronunciation u {
+  color: var(--bubble-accent);
 }
 
 .bubble button {

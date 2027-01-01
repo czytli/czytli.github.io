@@ -9,8 +9,7 @@ const TEXTS: Record<
     slug: string;
     title: string;
     titleTr: Texts;
-    sentence: string;
-    sentenceTr: Texts;
+    sentences: { text: string; tr: Texts }[];
     words: Record<string, { lemma?: string; def?: string; tr: Texts }>;
   }
 > = {
@@ -18,12 +17,20 @@ const TEXTS: Record<
     slug: "kot",
     title: "Кот",
     titleTr: { pl: "Kot", en: "The Cat" },
-    sentence: "Кот спит до́ма.",
-    sentenceTr: { pl: "Kot śpi w domu.", en: "The cat is sleeping at home." },
+    sentences: [
+      {
+        text: "Кот спит до́ма.",
+        tr: { pl: "Kot śpi w domu.", en: "The cat is sleeping at home." },
+      },
+      { text: "Я ви́жу кота́.", tr: { pl: "Widzę kota.", en: "I see the cat." } },
+    ],
     words: {
       кот: { def: "Он говори́т «мя́у».", tr: { pl: "kot", en: "cat" } },
       спит: { lemma: "спать", tr: { pl: "śpi", en: "sleeps" } },
       "до́ма": { tr: { pl: "w domu", en: "at home" } },
+      я: { tr: { pl: "ja", en: "I" } },
+      "ви́жу": { lemma: "ви́деть", tr: { pl: "widzę", en: "see" } },
+      "кота́": { lemma: "кот", tr: { pl: "kota", en: "cat" } },
       он: { tr: { pl: "on", en: "he, it" } },
       "говори́т": { lemma: "говори́ть", tr: { pl: "mówi", en: "says" } },
       "мя́у": { tr: { pl: "miau", en: "meow" } },
@@ -33,14 +40,22 @@ const TEXTS: Record<
     slug: "kot",
     title: "Il gatto",
     titleTr: { pl: "Kot", en: "The Cat" },
-    sentence: "Il gatto dorme a casa.",
-    sentenceTr: { pl: "Kot śpi w domu.", en: "The cat is sleeping at home." },
+    sentences: [
+      {
+        text: "Il gatto dorme a casa.",
+        tr: { pl: "Kot śpi w domu.", en: "The cat is sleeping at home." },
+      },
+      { text: "Amo i gatti.", tr: { pl: "Kocham koty.", en: "I love cats." } },
+    ],
     words: {
       il: { tr: { pl: "(rodzajnik)", en: "the" } },
       gatto: { def: "Dice «miao».", tr: { pl: "kot", en: "cat" } },
       dorme: { lemma: "dormire", tr: { pl: "śpi", en: "sleeps" } },
       a: { tr: { pl: "w, do", en: "at, to" } },
       casa: { tr: { pl: "dom", en: "home, house" } },
+      amo: { lemma: "amare", tr: { pl: "kocham", en: "I love" } },
+      i: { tr: { pl: "(rodzajnik)", en: "the" } },
+      gatti: { lemma: "gatto", tr: { pl: "koty", en: "cats" } },
       dice: { lemma: "dire", tr: { pl: "mówi", en: "says" } },
       miao: { tr: { pl: "miau", en: "meow" } },
     },
@@ -65,7 +80,9 @@ export function exampleReading(source: SourceCode, target: string): Reading {
     reviewed: false,
     title: { text: texts.title, tr: texts.titleTr[source] },
     description: FACTS[source].label,
-    paragraphs: [[{ text: texts.sentence, tr: texts.sentenceTr[source] }]],
+    paragraphs: [
+      texts.sentences.map(({ text, tr }) => ({ text, tr: tr[source] })),
+    ],
     words: Object.fromEntries(
       Object.entries(texts.words).map(([form, { tr, ...word }]) => [
         form,

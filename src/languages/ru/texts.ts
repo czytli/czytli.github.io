@@ -73,11 +73,18 @@ export const help: Record<string, HelpEntry[]> = {
   ],
 };
 
+export const aiWarning: Record<string, string> = {
+  pl: "AI często stawia rosyjskie akcenty w złym miejscu, a aplikacja tego nie wykryje. Ważne słowa sprawdź w słowniku.",
+  en: "AI often puts Russian stress marks in the wrong place, and the app cannot notice it. Check important words in a dictionary.",
+};
+
 export const promptRules: Record<string, string[]> = {
   pl: [
-    "W każdym rosyjskim słowie, które ma więcej niż jedną samogłoskę, zaznacz akcent znakiem U+0301 po akcentowanej samogłosce (Москва́). Dotyczy to też kluczy w „words”, pól „lemma” i „def”. Nie zaznaczaj akcentu na ё.",
+    "W każdym rosyjskim słowie, które ma więcej niż jedną samogłoskę, zaznacz akcent znakiem U+0301 po akcentowanej samogłosce (Москва́). Dotyczy to też kluczy w „words”, pól „lemma” i „def”. Nie pomijaj częstych słów, np. и́ли, когда́, по́сле, че́рез. Nie zaznaczaj akcentu na ё.",
+    "Rosyjskie słowa pisz wyłącznie cyrylicą. Nie używaj łacińskich liter á, é, ó: akcent to osobny znak po literze.",
   ],
   en: [
-    "In every Russian word with more than one vowel, mark the stress with U+0301 after the stressed vowel (Москва́). This also applies to the keys of “words” and to “lemma” and “def”. Do not mark stress on ё.",
+    "In every Russian word with more than one vowel, mark the stress with U+0301 after the stressed vowel (Москва́). This also applies to the keys of “words” and to “lemma” and “def”. Do not skip common words such as и́ли, когда́, по́сле, че́рез. Do not mark stress on ё.",
+    "Write Russian words only in Cyrillic. Do not use the Latin letters á, é, ó: the stress mark is a separate character after the letter.",
   ],
 };

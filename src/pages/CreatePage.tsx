@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { AddReading } from "../components/AddReading.tsx";
+import { CopyButton } from "../components/CopyButton.tsx";
 import { exampleReading } from "../content/example.ts";
+import { withoutDefinitionWords } from "../content/importReading.ts";
 import { languageName } from "../i18n/index.ts";
 import { useLanguages, usePageTitle } from "./useLanguages.ts";
 
@@ -9,33 +12,21 @@ export function CreatePage() {
   const { source, target, t } = useLanguages();
   const [level, setLevel] = useState("1");
   const [topic, setTopic] = useState("");
-  const [copyMessage, setCopyMessage] = useState("");
   usePageTitle(t.createTitle);
 
-  const example = JSON.stringify(exampleReading(source, target.code), null, 2);
+  const example = exampleReading(source, target.code);
   const prompt = t.prompt({
     target: languageName(target.code, source),
+    targetCode: target.code,
     level,
     topic: topic.trim() || t.topicDefault,
     rules: target.promptRules[source] ?? [],
-    example,
+    example: JSON.stringify(withoutDefinitionWords(example), null, 2),
   });
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopyMessage(t.copied);
-    } catch {
-      setCopyMessage(t.copyFailed);
-    }
-  };
 
   return (
     <>
       <h1>{t.createTitle}</h1>
-      <p className="notice">
-        <strong>{t.createNotice}</strong>
-      </p>
       <p>{t.createIntro}</p>
 
       <h2>{t.promptTitle}</h2>
@@ -45,10 +36,7 @@ export function CreatePage() {
           {t.level}
           <select
             value={level}
-            onChange={(event) => {
-              setLevel(event.target.value);
-              setCopyMessage("");
-            }}
+            onChange={(event) => setLevel(event.target.value)}
           >
             {LEVELS.map((value) => (
               <option key={value}>{value}</option>
@@ -61,16 +49,10 @@ export function CreatePage() {
             type="text"
             value={topic}
             placeholder={t.topicPlaceholder}
-            onChange={(event) => {
-              setTopic(event.target.value);
-              setCopyMessage("");
-            }}
+            onChange={(event) => setTopic(event.target.value)}
           />
         </label>
-        <button type="button" onClick={() => void copy()}>
-          {t.copy}
-        </button>
-        <output>{copyMessage}</output>
+        <CopyButton text={prompt}>{t.copy}</CopyButton>
       </div>
       <textarea
         className="prompt"
@@ -79,6 +61,8 @@ export function CreatePage() {
         value={prompt}
         aria-label={t.promptTitle}
       />
+
+      <AddReading />
 
       <h2>{t.formatTitle}</h2>
       <dl className="terms">
@@ -93,7 +77,7 @@ export function CreatePage() {
       </dl>
       <h2>{t.exampleTitle}</h2>
       <pre>
-        <code>{example}</code>
+        <code>{JSON.stringify(example, null, 2)}</code>
       </pre>
     </>
   );

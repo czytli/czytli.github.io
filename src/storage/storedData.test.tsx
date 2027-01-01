@@ -257,6 +257,38 @@ describe("my words", () => {
     }
   });
 
+  it("reads one word or all of them aloud, numbers in words", async () => {
+    const spoken = stubSpeech([{ name: "Alice", lang: "it-IT" }]);
+    store("words", {
+      a: savedWord({}),
+      b: savedWord({
+        id: "b",
+        text: "1911",
+        say: "millenovecentoundici",
+        updatedAt: "2027-01-02T00:00:00.000Z",
+      }),
+    });
+    const user = await open("/pl/it/words/");
+    await user.click(button("Odczytaj: gatto"));
+    await user.click(button(/Czytaj słowa/));
+    expect(spoken.map(({ text }) => text)).toEqual([
+      "gatto",
+      "gatto",
+      "millenovecentoundici",
+    ]);
+    await user.click(button(/Stop/));
+    expect(button(/Stop/)).toBeDisabled();
+  });
+
+  it("has no reading buttons without a voice, and says why", async () => {
+    store("words", { a: savedWord({}) });
+    await open("/pl/it/words/");
+    expect(screen.getByText(/nie obsługuje czytania/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Odczytaj|Czytaj/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("does not offer to undo after the language changes", async () => {
     store("words", { a: savedWord({}) });
     const user = await open("/pl/it/words/");

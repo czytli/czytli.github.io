@@ -1,5 +1,6 @@
 import type { TargetLanguage } from "../types.ts";
-import { help, promptRules } from "./texts.ts";
+import { repairLatinLetters } from "./latinLetters.ts";
+import { aiWarning, help, promptRules } from "./texts.ts";
 import {
   englishSpelling,
   isClitic,
@@ -21,8 +22,9 @@ export const russian: TargetLanguage = {
       next,
       source === "pl" ? polishSpelling : englishSpelling,
     ),
-  checkWord(word) {
-    const missing = word
+  // Only says that a mark is missing, not whether it is in the right place.
+  findMissingStress(text) {
+    const missing = text
       .toLowerCase()
       .split(/[ -]/)
       .find(
@@ -32,8 +34,9 @@ export const russian: TargetLanguage = {
           !part.includes("ё") &&
           !isClitic(part),
       );
-    return missing ? `no stress mark in "${missing}"` : null;
+    return missing ?? null;
   },
+  repairText: repairLatinLetters,
   rankVoice({ name, lang, voiceURI }) {
     const label = `${name} ${voiceURI}`.toLowerCase();
     const code = lang.replace("_", "-").toLowerCase();
@@ -54,5 +57,6 @@ export const russian: TargetLanguage = {
   },
   voiceSample: "Москва. Хорошо. Молодая.",
   help,
+  aiWarning,
   promptRules,
 };

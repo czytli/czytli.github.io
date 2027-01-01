@@ -57,6 +57,40 @@ const problemFrom = (error: unknown): StorageProblem =>
     ? "full"
     : "blocked";
 
+const write = (key: string, data: unknown): StorageProblem | undefined => {
+  if (decode(getRaw(key)).version > SCHEMA_VERSION) return "newer";
+  try {
+    localStorage.setItem(
+      key,
+      JSON.stringify({ version: SCHEMA_VERSION, data }),
+    );
+    return undefined;
+  } catch (error) {
+    return problemFrom(error);
+  }
+};
+
+const PREFIX = "czytli.";
+
+/** One long text under its own key. A text that does not fit is not kept. */
+export const textStore = {
+  read(name: string): string | undefined {
+    const { version, data } = decode(getRaw(PREFIX + name));
+    return version <= SCHEMA_VERSION && typeof data === "string"
+      ? data
+      : undefined;
+  },
+  write: (name: string, text: string): StorageProblem | undefined =>
+    write(PREFIX + name, text),
+  remove(name: string): void {
+    try {
+      localStorage.removeItem(PREFIX + name);
+    } catch {
+      // Without access there is nothing to remove.
+    }
+  },
+};
+
 /** Changes that could not be saved, to be tried again when one succeeds. */
 const retries = new Map<string, () => void>();
 
@@ -65,7 +99,7 @@ export function createEntry<T>(
   name: string,
   parse: (data: unknown) => T,
 ): Entry<T> {
-  const key = `czytli.${name}`;
+  const key = PREFIX + name;
   let cache: { raw: string | null; value: T } | undefined;
   let unsaved: { value: T; problem: StorageProblem } | undefined;
 
@@ -82,21 +116,8 @@ export function createEntry<T>(
     return cache.value;
   };
 
-  const write = (value: T): StorageProblem | undefined => {
-    if (decode(getRaw(key)).version > SCHEMA_VERSION) return "newer";
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({ version: SCHEMA_VERSION, data: value }),
-      );
-      return undefined;
-    } catch (error) {
-      return problemFrom(error);
-    }
-  };
-
   const save = (value: T) => {
-    const problem = write(value);
+    const problem = write(key, value);
     unsaved = problem && { value, problem };
     if (problem) retries.set(key, () => unsaved && save(unsaved.value));
     else retries.delete(key);

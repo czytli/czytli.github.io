@@ -137,7 +137,7 @@ export function WordBubble({
           {definition.map((part, i) =>
             typeof part === "string" ? (
               part
-            ) : pinned ? (
+            ) : pinned && part.word ? (
               <button
                 key={i}
                 type="button"

@@ -24,10 +24,10 @@ describe("Russian", () => {
   });
 
   it("notices a missing stress mark", () => {
-    expect(russian.checkWord("Москва")).toContain("stress");
-    expect(russian.checkWord("Москва́")).toBeNull();
-    expect(russian.checkWord("ещё")).toBeNull();
-    expect(russian.checkWord("снег")).toBeNull();
+    expect(russian.findMissingStress("Москва")).toBe("москва");
+    expect(russian.findMissingStress("Москва́")).toBeNull();
+    expect(russian.findMissingStress("ещё")).toBeNull();
+    expect(russian.findMissingStress("снег")).toBeNull();
   });
 });
 

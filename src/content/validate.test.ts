@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Reading } from "../domain/reading.ts";
 import { SOURCE_CODES, TARGET_LANGUAGES } from "../languages/index.ts";
+import { MESSAGES } from "../i18n/index.ts";
 import { exampleReading } from "./example.ts";
+import { describeProblem } from "./problems.ts";
 import { compareVersions, validateReading } from "./validate.ts";
 
 /** Problems found after changing a correct reading. */
@@ -9,7 +11,9 @@ function problemsAfter(change: (reading: Reading) => void): string {
   const reading = structuredClone(exampleReading("pl", "ru"));
   change(reading);
   const result = validateReading(reading);
-  return result.ok ? "" : result.problems.join("\n");
+  return result.problems
+    .map((problem) => describeProblem(problem, MESSAGES.en))
+    .join("\n");
 }
 
 describe("validateReading", () => {
@@ -18,13 +22,12 @@ describe("validateReading", () => {
       TARGET_LANGUAGES.map(({ code }) => [source, code] as const),
     ),
   )("accepts the example for %s-%s", (source, target) => {
-    expect(validateReading(exampleReading(source, target))).toMatchObject({
-      ok: true,
-    });
+    const reading = exampleReading(source, target);
+    expect(validateReading(reading)).toEqual({ reading, problems: [] });
   });
 
   it.each([null, [], "text", 1, {}])("rejects %j", (value) => {
-    expect(validateReading(value).ok).toBe(false);
+    expect(validateReading(value).reading).toBeNull();
   });
 
   it("requires every word to be described", () => {
@@ -35,7 +38,7 @@ describe("validateReading", () => {
 
   it("requires words of definitions to be described", () => {
     expect(problemsAfter((r) => delete r.words["он"])).toContain(
-      'definition of "Кот": "Он" is not described',
+      'title, definition of “Кот”, „Он говори́т «мя́у».”: "Он" is not described',
     );
   });
 

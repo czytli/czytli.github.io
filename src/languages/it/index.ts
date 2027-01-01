@@ -21,7 +21,8 @@ export const italian: TargetLanguage = {
       .map((part, i) => ({ text: part.normalize("NFC"), stressed: i === 1 }))
       .filter((part) => part.text);
   },
-  checkWord: () => null,
+  findMissingStress: () => null,
+  repairText: (text) => text,
   rankVoice({ name, lang, voiceURI }) {
     const label = `${name} ${voiceURI}`.toLowerCase();
     let rank = 0;
@@ -34,5 +35,6 @@ export const italian: TargetLanguage = {
   },
   voiceSample: "Buongiorno. Come stai? Molto bene.",
   help,
+  aiWarning: {},
   promptRules,
 };

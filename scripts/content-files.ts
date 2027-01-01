@@ -1,11 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { describeProblem } from "../src/content/problems.ts";
 import { compareVersions, validateReading } from "../src/content/validate.ts";
-import {
-  type Reading,
-  readingSlug,
-  type ReadingSummary,
-} from "../src/domain/reading.ts";
+import { type Reading, readingSlug } from "../src/domain/reading.ts";
+import { MESSAGES } from "../src/i18n/index.ts";
 
 export const CONTENT_DIR = join(import.meta.dirname, "..", "content");
 
@@ -36,11 +34,15 @@ export function readContent(directory = CONTENT_DIR): {
       continue;
     }
     const result = validateReading(data);
-    if (!result.ok) {
-      problems.push(...result.problems.map((problem) => `${name}: ${problem}`));
+    const { reading } = result;
+    if (!reading || result.problems.length > 0) {
+      problems.push(
+        ...result.problems.map(
+          (problem) => `${name}: ${describeProblem(problem, MESSAGES.en)}`,
+        ),
+      );
       continue;
     }
-    const { reading } = result;
     const expected = name.replace(/\.json$/, "").replaceAll("/", "-");
     if (reading.id !== expected) {
       problems.push(`${name}: id must be "${expected}"`);
@@ -63,14 +65,3 @@ export function readContent(directory = CONTENT_DIR): {
   }
   return { files, problems };
 }
-
-export const summarize = ({ slug, reading }: ContentFile): ReadingSummary => ({
-  slug,
-  source: reading.source,
-  target: reading.target,
-  level: reading.level,
-  reviewed: reading.reviewed,
-  title: reading.title.text,
-  titleTranslation: reading.title.tr,
-  description: reading.description,
-});

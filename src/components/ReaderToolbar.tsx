@@ -1,10 +1,8 @@
-import { Link } from "react-router";
-import { languageName } from "../i18n/index.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
-import { HELP_SLUG, pagePath } from "../routes.ts";
 import { useSettings } from "../settings/settings.ts";
 import type { Speech } from "../speech/useSpeech.ts";
 import { SettingToggle } from "./SettingToggle.tsx";
+import { SpeechProblem } from "./SpeechProblem.tsx";
 
 interface Props {
   speech: Speech;
@@ -12,7 +10,7 @@ interface Props {
 }
 
 export function ReaderToolbar({ speech, onReadAll }: Props) {
-  const { source, target, t } = useLanguages();
+  const { target, t } = useLanguages();
   const { settings, update } = useSettings();
   const { status, voices, voice, speaking, speak, stop } = speech;
 
@@ -77,20 +75,7 @@ export function ReaderToolbar({ speech, onReadAll }: Props) {
           </label>
         </div>
       )}
-      <output className={isProblem(status) ? "notice" : undefined}>
-        {status === "unsupported" && t.speechUnsupported}
-        {status === "no-voice" && (
-          <>
-            {t.noVoice(languageName(target.code, source))}{" "}
-            <Link to={pagePath(source, target.code, HELP_SLUG)}>
-              {t.noVoiceHelp}
-            </Link>
-          </>
-        )}
-      </output>
+      <SpeechProblem status={status} />
     </section>
   );
 }
-
-const isProblem = (status: Speech["status"]) =>
-  status === "unsupported" || status === "no-voice";

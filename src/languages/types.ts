@@ -23,14 +23,18 @@ export interface TargetLanguage {
     next: string | undefined,
     source: string,
   ): PronunciationPart[] | null;
-  /** Problem with the spelling of one word, e.g. a missing stress mark. */
-  checkWord(word: string): string | null;
+  /** The part of the text that lacks a required stress mark, if any. */
+  findMissingStress(text: string): string | null;
+  /** Corrects mistakes that AI makes in the writing of this language. */
+  repairText(text: string): string;
   /** Higher is better; used to order the voices. */
   rankVoice(voice: { name: string; lang: string; voiceURI: string }): number;
   /** Spoken after choosing a voice or speed. */
   voiceSample: string;
   /** How to read the written pronunciation, by source language. */
   help: Record<string, HelpEntry[]>;
+  /** What to watch out for in texts written by AI, by source language. */
+  aiWarning: Record<string, string>;
   /** Extra rules for the AI prompt, by source language. */
   promptRules: Record<string, string[]>;
 }

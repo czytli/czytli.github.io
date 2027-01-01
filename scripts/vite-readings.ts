@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
+import { summarizeReading } from "../src/domain/reading.ts";
 import { MESSAGES } from "../src/i18n/index.ts";
 import { SOURCE_CODES, TARGET_LANGUAGES } from "../src/languages/index.ts";
 import {
@@ -10,7 +11,7 @@ import {
   pagePath,
   WORDS_SLUG,
 } from "../src/routes.ts";
-import { CONTENT_DIR, readContent, summarize } from "./content-files.ts";
+import { CONTENT_DIR, readContent } from "./content-files.ts";
 
 const MODULE_ID = "virtual:readings";
 const RESOLVED_ID = `\0${MODULE_ID}`;
@@ -34,7 +35,7 @@ export function readings(directory = CONTENT_DIR): Plugin {
       throw new Error(`Invalid readings:\n${problems.join("\n")}`);
     }
     return files
-      .map(summarize)
+      .map(({ reading, slug }) => summarizeReading(reading, slug))
       .sort((a, b) => a.level - b.level || a.slug.localeCompare(b.slug));
   };
 

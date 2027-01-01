@@ -15,6 +15,7 @@ import {
   CREATE_SLUG,
   HELP_SLUG,
   listPath,
+  OWN_SLUG,
   pagePath,
   RESERVED_SLUGS,
   WORDS_SLUG,
@@ -36,6 +37,7 @@ export function Layout() {
   const changeLanguages = (nextSource: string, nextTarget: string) => {
     const keepsPage =
       page &&
+      page !== OWN_SLUG &&
       (RESERVED_SLUGS.includes(page) ||
         hasReading(nextSource, nextTarget, page));
     void navigate(

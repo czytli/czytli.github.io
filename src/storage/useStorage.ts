@@ -3,6 +3,7 @@ import type { WordToken } from "../content/resolve.ts";
 import type { Reading } from "../domain/reading.ts";
 import {
   ENTRIES,
+  ownReadingsEntry,
   readMarksEntry,
   savedWordId,
   savedWordsEntry,
@@ -13,6 +14,7 @@ export const useEntry = <T>(entry: Entry<T>): T =>
   useSyncExternalStore(subscribe, entry.read);
 
 export const useReadMarks = () => useEntry(readMarksEntry);
+export const useOwnReadings = () => useEntry(ownReadingsEntry);
 export const useSavedWords = () => useEntry(savedWordsEntry);
 
 /** Returns a function that tells if a word of the reading is saved. */

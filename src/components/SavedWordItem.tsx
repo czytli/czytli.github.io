@@ -7,11 +7,13 @@ import { Pronunciation } from "./Pronunciation.tsx";
 
 interface Props {
   word: SavedWord;
+  /** Missing when there is no voice. */
+  onSay: (() => void) | undefined;
   onRemove: () => void;
 }
 
 /** One entry of "My words", where hidden parts can be revealed. */
-export function SavedWordItem({ word, onRemove }: Props) {
+export function SavedWordItem({ word, onSay, onRemove }: Props) {
   const { source, target, t } = useLanguages();
   const { settings } = useSettings();
   const display = useStressDisplay(target);
@@ -45,7 +47,17 @@ export function SavedWordItem({ word, onRemove }: Props) {
       <div className="saved-word">
         <p>
           <strong lang={target.code}>{display(word.text)}</strong>{" "}
-          {pronunciation && <Pronunciation parts={pronunciation} />}
+          {pronunciation && <Pronunciation parts={pronunciation} />}{" "}
+          {onSay && (
+            <button
+              type="button"
+              className="say-word"
+              aria-label={`${t.sayPrefix}: ${name}`}
+              onClick={onSay}
+            >
+              ▶
+            </button>
+          )}
         </p>
         <p className="saved-sentence" lang={target.code}>
           „{display(word.sentence)}”
@@ -87,10 +99,10 @@ export function SavedWordItem({ word, onRemove }: Props) {
           )}
         <button
           type="button"
-          aria-label={`${t.removeWord}: ${name}`}
+          aria-label={`${t.remove}: ${name}`}
           onClick={onRemove}
         >
-          {t.removeWord}
+          {t.remove}
         </button>
       </div>
     </li>

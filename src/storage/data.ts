@@ -1,5 +1,5 @@
 import { definitionText, wordKey, type WordToken } from "../content/resolve.ts";
-import type { Reading } from "../domain/reading.ts";
+import type { Reading, ReadingSummary } from "../domain/reading.ts";
 import {
   DEFAULT_SETTINGS,
   type Settings,
@@ -41,6 +41,9 @@ export interface SavedWord extends StoredRecord {
   sentenceTr?: string;
 }
 
+/** What the list needs; the text itself is stored separately. */
+export interface OwnReading extends StoredRecord, ReadingSummary {}
+
 interface StoredSettings {
   updatedAt: string;
   value: Settings;
@@ -78,6 +81,21 @@ const isSavedWord = (value: unknown): value is SavedWord =>
     ],
     ["lemma", "def", "say", "pron", "next", "sentenceTr"],
   );
+
+const isOwnReading = (value: unknown): value is OwnReading =>
+  isObject(value) &&
+  hasTexts(value, [
+    "id",
+    "updatedAt",
+    "slug",
+    "source",
+    "target",
+    "title",
+    "titleTranslation",
+    "description",
+  ]) &&
+  [1, 2, 3, 4].includes(value.level as number) &&
+  typeof value.reviewed === "boolean";
 
 /** Leaves out damaged records instead of losing all of them. */
 const parseRecords =
@@ -121,12 +139,18 @@ function parseSettings(data: unknown): StoredSettings {
 export const settingsEntry = createEntry("settings", parseSettings);
 export const readMarksEntry = createEntry("read", parseRecords(isReadMark));
 export const savedWordsEntry = createEntry("words", parseRecords(isSavedWord));
+export const ownReadingsEntry = createEntry("own", parseRecords(isOwnReading));
 
-export const ENTRIES = [settingsEntry, readMarksEntry, savedWordsEntry];
+export const ENTRIES = [
+  settingsEntry,
+  readMarksEntry,
+  savedWordsEntry,
+  ownReadingsEntry,
+];
 
-const now = () => new Date().toISOString();
+export const now = () => new Date().toISOString();
 
-const without = <T>(records: Record<string, T>, id: string) =>
+export const without = <T>(records: Record<string, T>, id: string) =>
   Object.fromEntries(Object.entries(records).filter(([key]) => key !== id));
 
 export const updateSettings = (change: Partial<Settings>): void =>
