@@ -59,7 +59,7 @@ export const pl = {
   close: "Zamknij",
   sayWord: "Słowo",
   sayDefinition: "Definicja",
-  saySentence: "Zdanie",
+  readSentence: "Odczytaj zdanie",
   sayPrefix: "Odczytaj",
   translateSentence: "Przetłumacz zdanie",
   hideSentenceTranslation: "Ukryj tłumaczenie zdania",
@@ -73,7 +73,7 @@ export const pl = {
   wordsIntro:
     "Zakryj definicje i tłumaczenia, żeby się sprawdzić. Przy każdym słowie możesz je odsłonić osobno.",
   wordsEmpty:
-    "Nie masz jeszcze zapisanych słów w tym języku. Kliknij słowo w czytance i wybierz „Zapisz słowo”.",
+    "Nie masz jeszcze zapisanych słów w tym języku. Kliknij słowo w czytance i wybierz gwiazdkę.",
   wordDefinitions: "Definicje",
   wordTranslations: "Tłumaczenia",
   wordDefinition: "Definicja",

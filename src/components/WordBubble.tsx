@@ -5,6 +5,7 @@ import {
   resolveDefinition,
   spelledSound,
   spokenText,
+  type Token,
   type WordToken,
 } from "../content/resolve.ts";
 import type { Reading, Sentence } from "../domain/reading.ts";
@@ -13,6 +14,8 @@ import { useSettings, useStressDisplay } from "../settings/settings.ts";
 import type { Speech } from "../speech/useSpeech.ts";
 import { removeWord, savedWordId, saveWord } from "../storage/data.ts";
 import { useIsWordSaved } from "../storage/useStorage.ts";
+import { Icon } from "./Icon.tsx";
+import { IconButton } from "./IconButton.tsx";
 import { Pronunciation } from "./Pronunciation.tsx";
 
 const GAP = 8;
@@ -101,15 +104,19 @@ export function WordBubble({
     );
   };
 
-  const say = (label: string, onClick: () => void) =>
+  /** A word opened from a definition does not stand in the sentence. */
+  const hasSentenceActions =
+    pinned && trail.length === 1 && (speech.voice || sentenceTranslation);
+
+  const say = (label: string, tokens: Token[]) =>
+    pinned &&
     speech.voice && (
-      <button
-        type="button"
-        aria-label={`${t.sayPrefix}: ${label}`}
-        onClick={onClick}
-      >
-        ▶ {label}
-      </button>
+      <IconButton
+        icon="play"
+        filled
+        label={`${t.sayPrefix}: ${label}`}
+        onClick={() => speech.speak([spokenText(tokens, target)])}
+      />
     );
 
   return createPortal(
@@ -127,100 +134,101 @@ export function WordBubble({
         if (event.key === "Escape") onClose();
       }}
     >
-      {trail.length > 1 && (
-        <p className="bubble-word" lang={target.code}>
-          {display(current.token.text)}
+      <div className="bubble-header">
+        {trail.length > 1 && (
+          <IconButton
+            icon="back"
+            label={t.back}
+            onClick={() => setTrail(trail.slice(0, -1))}
+          />
+        )}
+        <p className="bubble-title">
+          <strong lang={target.code}>{display(current.token.text)}</strong>{" "}
+          {pronunciation && <Pronunciation parts={pronunciation} />}{" "}
+          {say(t.sayWord, [current.token])}
         </p>
-      )}
+        {pinned && word && (
+          <IconButton
+            icon="star"
+            filled={isSaved}
+            label={isSaved ? t.unsaveWord : t.saveWord}
+            onClick={() =>
+              isSaved
+                ? removeWord(savedWordId(reading, current.token.text, word.tr))
+                : save()
+            }
+          />
+        )}
+        {pinned && (
+          <IconButton icon="close" label={t.close} onClick={onClose} />
+        )}
+      </div>
+
       {definition && (
-        <p className="bubble-definition" lang={target.code}>
-          {definition.map((part, i) =>
-            typeof part === "string" ? (
-              part
-            ) : pinned && part.word ? (
-              <button
-                key={i}
-                type="button"
-                className="definition-word"
-                onClick={() =>
-                  setTrail([...trail, { token: part, revealed: false }])
-                }
-              >
-                {display(part.text)}
-              </button>
-            ) : (
-              display(part.text)
-            ),
-          )}
-        </p>
-      )}
-      {showsTranslation && (
-        <p className="bubble-translation">{word?.tr ?? t.noDescription}</p>
-      )}
-      {pronunciation && (
-        <p>
-          <Pronunciation parts={pronunciation} />
-        </p>
-      )}
-      {showsTranslation && word?.lemma && (
-        <p className="bubble-lemma">
-          {t.baseForm} <span lang={target.code}>{display(word.lemma)}</span>
-        </p>
-      )}
-      {pinned && (
-        <div className="bubble-actions">
-          {trail.length > 1 && (
-            <button type="button" onClick={() => setTrail(trail.slice(0, -1))}>
-              ← {t.back}
-            </button>
-          )}
-          {!showsTranslation && (
-            <button
-              type="button"
-              className="reveal"
-              aria-label={`${source.toUpperCase()}: ${t.showTranslation}`}
-              onClick={() =>
-                setTrail([
-                  ...trail.slice(0, -1),
-                  { ...current, revealed: true },
-                ])
-              }
-            >
-              {source.toUpperCase()}
-            </button>
-          )}
-          {say(t.sayWord, () =>
-            speech.speak([spokenText([current.token], target)]),
-          )}
-          {definition &&
-            say(t.sayDefinition, () =>
-              speech.speak([spokenText(definition, target)]),
+        <p className="bubble-definition">
+          <span lang={target.code}>
+            {definition.map((part, i) =>
+              typeof part === "string" ? (
+                part
+              ) : pinned && part.word ? (
+                <button
+                  key={i}
+                  type="button"
+                  className="definition-word"
+                  onClick={() =>
+                    setTrail([...trail, { token: part, revealed: false }])
+                  }
+                >
+                  {display(part.text)}
+                </button>
+              ) : (
+                display(part.text)
+              ),
             )}
-          {trail.length === 1 && say(t.saySentence, onSaySentence)}
-          {trail.length === 1 && sentenceTranslation && (
+          </span>{" "}
+          {say(t.sayDefinition, definition)}
+        </p>
+      )}
+
+      {showsTranslation ? (
+        <p className="bubble-translation">
+          <strong>{word?.tr ?? t.noDescription}</strong>
+          {word?.lemma && (
+            <span className="bubble-lemma">
+              {" "}
+              · {t.baseForm}{" "}
+              <span lang={target.code}>{display(word.lemma)}</span>
+            </span>
+          )}
+        </p>
+      ) : (
+        pinned && (
+          <button
+            type="button"
+            className="reveal"
+            onClick={() =>
+              setTrail([...trail.slice(0, -1), { ...current, revealed: true }])
+            }
+          >
+            <strong>{source.toUpperCase()}</strong> {t.showTranslation}
+          </button>
+        )
+      )}
+
+      {hasSentenceActions && (
+        <div className="bubble-sentence">
+          {speech.voice && (
+            <button type="button" onClick={onSaySentence}>
+              <Icon name="play" filled /> {t.readSentence}
+            </button>
+          )}
+          {sentenceTranslation && (
             <button type="button" onClick={sentenceTranslation.toggle}>
               {sentenceTranslation.shown
                 ? t.hideSentenceTranslation
                 : t.translateSentence}
             </button>
           )}
-          {word && (
-            <button
-              type="button"
-              onClick={() =>
-                isSaved
-                  ? removeWord(
-                      savedWordId(reading, current.token.text, word.tr),
-                    )
-                  : save()
-              }
-            >
-              {isSaved ? `★ ${t.unsaveWord}` : `☆ ${t.saveWord}`}
-            </button>
-          )}
-          <button type="button" aria-label={t.close} onClick={onClose}>
-            ✕
-          </button>
         </div>
       )}
     </div>,

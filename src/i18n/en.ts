@@ -58,7 +58,7 @@ export const en: Messages = {
   close: "Close",
   sayWord: "Word",
   sayDefinition: "Definition",
-  saySentence: "Sentence",
+  readSentence: "Read sentence",
   sayPrefix: "Read aloud",
   translateSentence: "Translate sentence",
   hideSentenceTranslation: "Hide sentence translation",
@@ -72,7 +72,7 @@ export const en: Messages = {
   wordsIntro:
     "Hide definitions and translations to test yourself. You can reveal them separately for each word.",
   wordsEmpty:
-    "You have no saved words in this language yet. Click a word in a reading and choose “Save word”.",
+    "You have no saved words in this language yet. Click a word in a reading and choose the star.",
   wordDefinitions: "Definitions",
   wordTranslations: "Translations",
   wordDefinition: "Definition",

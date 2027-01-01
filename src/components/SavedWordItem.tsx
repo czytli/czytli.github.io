@@ -3,6 +3,7 @@ import { spelledSound } from "../content/resolve.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
 import { useSettings, useStressDisplay } from "../settings/settings.ts";
 import type { SavedWord } from "../storage/data.ts";
+import { IconButton } from "./IconButton.tsx";
 import { Pronunciation } from "./Pronunciation.tsx";
 
 interface Props {
@@ -49,14 +50,12 @@ export function SavedWordItem({ word, onSay, onRemove }: Props) {
           <strong lang={target.code}>{display(word.text)}</strong>{" "}
           {pronunciation && <Pronunciation parts={pronunciation} />}{" "}
           {onSay && (
-            <button
-              type="button"
-              className="say-word"
-              aria-label={`${t.sayPrefix}: ${name}`}
+            <IconButton
+              icon="play"
+              filled
+              label={`${t.sayPrefix}: ${name}`}
               onClick={onSay}
-            >
-              ▶
-            </button>
+            />
           )}
         </p>
         <p className="saved-sentence" lang={target.code}>

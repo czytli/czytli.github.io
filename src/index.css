@@ -164,6 +164,21 @@ label {
 
 /* Shared pieces */
 
+.icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1rem;
+  vertical-align: middle;
+  background: none;
+  border-color: transparent;
+  border-radius: 50%;
+}
+
 .lead,
 .hint,
 .reading-subtitle,
@@ -427,11 +442,6 @@ pre,
   font-size: 1.25rem;
 }
 
-.say-word {
-  padding: 0.1rem 0.5rem;
-  font-size: 0.85rem;
-}
-
 .saved-word .saved-sentence {
   color: var(--dim);
 }
@@ -461,16 +471,18 @@ pre,
   position: absolute;
   z-index: 1;
   width: max-content;
-  max-width: min(21rem, calc(100vw - 16px));
+  max-width: min(28rem, calc(100vw - 16px));
   padding: 0.65rem 0.9rem;
   color: var(--bubble-ink);
   pointer-events: none;
   background: var(--bubble);
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
 }
 
+/* One width, so that buttons stay in place when the content changes. */
 .bubble.pinned {
+  width: 28rem;
   pointer-events: auto;
 }
 
@@ -482,16 +494,43 @@ pre,
   margin: 0;
 }
 
-.bubble-definition {
+.bubble-header {
+  display: flex;
+  gap: 0.15rem;
+  align-items: start;
+}
+
+.pinned .bubble-header {
+  margin-right: -0.4rem;
+}
+
+.bubble .bubble-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 2rem;
+  color: var(--bubble-dim);
+}
+
+.bubble-title strong {
+  font: 700 1.25rem var(--serif);
+  color: var(--bubble-ink);
+}
+
+.bubble .bubble-definition {
+  margin-top: 0.25rem;
   font: 1.2rem/1.45 var(--serif);
 }
 
-.bubble-translation {
-  font-size: 1.1rem;
-  font-weight: 700;
+.bubble .bubble-translation {
+  margin-top: 0.5rem;
+  line-height: 2rem;
 }
 
-.bubble-word,
+.bubble-translation strong {
+  font-size: 1.1rem;
+}
+
 .bubble-lemma {
   font-size: 0.9rem;
   color: var(--bubble-dim);
@@ -508,8 +547,14 @@ pre,
 }
 
 .bubble button {
+  color: var(--bubble-ink);
   background: none;
-  border-color: var(--bubble-dim);
+  border-color: transparent;
+}
+
+.bubble button:hover {
+  background: color-mix(in srgb, var(--bubble-ink) 15%, transparent);
+  border-color: transparent;
 }
 
 .bubble .definition-word {
@@ -520,25 +565,43 @@ pre,
   border-radius: 0;
 }
 
-.bubble .definition-word:hover,
-.bubble .reveal {
+.bubble .definition-word:hover {
   color: var(--bubble-accent);
+  background: none;
+  border-color: currentcolor;
 }
 
 .bubble .reveal {
-  font-weight: 700;
+  height: 2rem;
+  padding: 0 0.6rem;
+  margin: 0.5rem 0 0 -0.6rem;
+}
+
+.reveal strong {
+  margin-right: 0.3rem;
+  color: var(--bubble-accent);
 }
 
 .bubble :focus-visible {
   outline-color: var(--bubble-accent);
 }
 
-.bubble-actions {
+.bubble-sentence {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
+  gap: 0 0.25rem;
+  justify-content: space-between;
+  padding-top: 0.35rem;
+  margin: 0.5rem -0.5rem -0.3rem;
   font-size: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--bubble-ink) 25%, transparent);
+}
+
+.bubble-sentence button {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding-inline: 0.5rem;
 }
 
 @media (hover: none) {
@@ -546,8 +609,14 @@ pre,
     display: none;
   }
 
-  .bubble-actions button {
-    min-height: 2.5rem;
+  .bubble-sentence button,
+  .bubble .reveal {
+    min-height: 2.75rem;
+  }
+
+  .icon-button {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }
 

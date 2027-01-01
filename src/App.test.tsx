@@ -188,10 +188,12 @@ describe("reading aloud", () => {
     const spoken = stubSpeech([RUSSIAN_VOICE]);
     const user = await open("/pl/ru/klucz/");
     await user.click(word("ста́нции"));
-    for (const name of ["Słowo", "Definicja", "Zdanie"]) {
-      await user.click(
-        screen.getByRole("button", { name: `Odczytaj: ${name}` }),
-      );
+    for (const name of [
+      "Odczytaj: Słowo",
+      "Odczytaj: Definicja",
+      "Odczytaj zdanie",
+    ]) {
+      await user.click(screen.getByRole("button", { name }));
     }
     expect(spoken.map(({ text }) => text)).toEqual([
       "станции",
