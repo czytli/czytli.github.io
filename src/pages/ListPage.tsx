@@ -3,10 +3,12 @@ import { UnreviewedBadge } from "../components/UnreviewedBadge.tsx";
 import { listReadings } from "../content/library.ts";
 import { languageName } from "../i18n/index.ts";
 import { pagePath } from "../routes.ts";
+import { useReadMarks } from "../storage/useStorage.ts";
 import { useLanguages, usePageTitle } from "./useLanguages.ts";
 
 export function ListPage() {
   const { source, target, t } = useLanguages();
+  const readMarks = useReadMarks();
   const readings = listReadings(source, target.code);
   usePageTitle(`${t.listTitle}: ${languageName(target.code, source)}`);
 
@@ -27,6 +29,9 @@ export function ListPage() {
             </h2>
             <p>
               {reading.titleTranslation} · {t.levels[reading.level]}
+              {readMarks[`${source}-${target.code}-${reading.slug}`] && (
+                <strong> · ✓ {t.read}</strong>
+              )}
             </p>
             <p>{reading.description}</p>
             {!reading.reviewed && <UnreviewedBadge text={t.unreviewed} />}

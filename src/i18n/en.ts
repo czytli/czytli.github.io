@@ -4,6 +4,7 @@ export const en: Messages = {
   tagline:
     "Learn languages by reading, for free. No accounts, ads or tracking.",
   listTitle: "Readings",
+  wordsTitle: "My words",
   helpTitle: "How to read",
   createTitle: "Create your own",
   sourceLanguage: "My language",
@@ -61,6 +62,26 @@ export const en: Messages = {
   hideSentenceTranslation: "Hide sentence translation",
   baseForm: "from:",
   noDescription: "This word has no description.",
+  saveWord: "Save word",
+  unsaveWord: "Remove from my words",
+  read: "Read",
+  markRead: "Mark as read",
+  markUnread: "Mark as unread",
+  wordsIntro: "Hide the meanings and test yourself.",
+  wordsEmpty:
+    "You have no saved words in this language yet. Click a word in a reading and choose “Save word”.",
+  hideMeanings: "Hide meanings",
+  showMeaning: "Show meaning",
+  removeWord: "Delete",
+  wordRemoved: "Deleted:",
+  undo: "Undo",
+  storageProblems: {
+    blocked:
+      "The browser does not allow saving data. Changes will be lost when you close or reload the page.",
+    full: "The browser's storage is full. The latest changes will be lost when you close or reload the page. Delete words you don't need to free up space.",
+    newer:
+      "The data was saved by a newer version of czytli. Reload the page to get it. Until then, changes are not saved.",
+  },
   factsTitle: "What is true?",
   sources: "Sources:",
   helpIntro:
@@ -71,6 +92,11 @@ export const en: Messages = {
     "Some voices (such as Google's in Chrome) work over the internet: the browser then sends the text being read to their provider.",
     "Windows, macOS, Android and iOS: add the language in the speech or text-to-speech settings.",
     "Linux: Chrome usually has its own voices, while Firefox needs speech-dispatcher and a voice such as RHVoice.",
+  ],
+  dataHelpTitle: "Your data",
+  dataHelp: [
+    "Settings, finished readings and saved words are kept only in this browser. Czytli does not send them anywhere.",
+    "They disappear if you clear the browser's data. Safari may also delete them if you don't visit the site for a long time.",
   ],
   createNotice:
     "This feature is not available yet. You cannot load your own reading yet, but you can already learn the format and prepare a text.",

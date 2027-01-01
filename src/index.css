@@ -323,6 +323,84 @@ pre,
   padding-left: 1.25rem;
 }
 
+.read-mark {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+/* My words */
+
+.word-group h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.word-group h2 a {
+  color: inherit;
+}
+
+.word-group small {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.word-group ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.word-group li {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.saved-word {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saved-word p {
+  margin: 0;
+}
+
+.saved-word [lang] {
+  font-family: var(--serif);
+}
+
+.saved-word > p:first-child strong {
+  font-size: 1.25rem;
+}
+
+.saved-word .saved-sentence {
+  color: var(--dim);
+}
+
+.saved-word > button,
+.saved-meaning {
+  margin-top: 0.35rem;
+}
+
+.undo:not(:empty) {
+  display: block;
+  position: sticky;
+  bottom: 1rem;
+  width: fit-content;
+  padding: 0.5rem 0.9rem;
+  margin-top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
 /* Bubble */
 
 .bubble {

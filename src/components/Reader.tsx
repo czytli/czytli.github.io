@@ -17,6 +17,8 @@ import type { Reading, Sentence } from "../domain/reading.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
 import { useSettings } from "../settings/settings.ts";
 import { useSpeech } from "../speech/useSpeech.ts";
+import { setRead } from "../storage/data.ts";
+import { useReadMarks } from "../storage/useStorage.ts";
 import { FactsBox } from "./FactsBox.tsx";
 import { ReaderToolbar } from "./ReaderToolbar.tsx";
 import { UnreviewedBadge } from "./UnreviewedBadge.tsx";
@@ -41,6 +43,7 @@ export function Reader({ reading }: { reading: Reading }) {
   const { target, t } = useLanguages();
   const { settings } = useSettings();
   const speech = useSpeech(target);
+  const isRead = reading.id in useReadMarks();
   const bubbleId = useId();
   const textRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState<ActiveWord | null>(null);
@@ -208,12 +211,19 @@ export function Reader({ reading }: { reading: Reading }) {
         </div>
       </article>
       <FactsBox facts={reading.facts} t={t} />
+      <p className="read-mark">
+        {isRead && <strong>✓ {t.read}</strong>}
+        <button type="button" onClick={() => setRead(reading.id, !isRead)}>
+          {isRead ? t.markUnread : t.markRead}
+        </button>
+      </p>
       {active && (
         <WordBubble
           key={active.key}
           id={bubbleId}
           anchor={active.anchor}
           token={active.token}
+          sentence={active.sentence.sentence}
           reading={reading}
           speech={speech}
           pinned={active.pinned}

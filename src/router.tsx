@@ -13,7 +13,8 @@ import { ListPage } from "./pages/ListPage.tsx";
 import { readingLoader } from "./pages/readingLoader.ts";
 import { ReadingPage } from "./pages/ReadingPage.tsx";
 import { preferredSource } from "./pages/useLanguages.ts";
-import { CREATE_SLUG, HELP_SLUG, listPath } from "./routes.ts";
+import { WordsPage } from "./pages/WordsPage.tsx";
+import { CREATE_SLUG, HELP_SLUG, listPath, WORDS_SLUG } from "./routes.ts";
 
 const notFound = () => new Response(null, { status: 404 });
 
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
             ErrorBoundary: ErrorPage,
             children: [
               { index: true, Component: ListPage },
+              { path: WORDS_SLUG, Component: WordsPage },
               { path: HELP_SLUG, Component: HelpPage },
               { path: CREATE_SLUG, Component: CreatePage },
               {

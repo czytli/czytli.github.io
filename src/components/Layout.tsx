@@ -17,13 +17,16 @@ import {
   listPath,
   pagePath,
   RESERVED_SLUGS,
+  WORDS_SLUG,
 } from "../routes.ts";
+import { useStorageProblem } from "../storage/useStorage.ts";
 
 export function Layout() {
   const { source, target, t } = useLanguages();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const navigation = useNavigation();
+  const storageProblem = useStorageProblem();
   const page = pathname.split("/")[3];
 
   useEffect(() => {
@@ -54,6 +57,9 @@ export function Layout() {
         <nav aria-label={t.mainNavigation}>
           <NavLink to={listPath(source, target.code)} end>
             {t.listTitle}
+          </NavLink>
+          <NavLink to={pagePath(source, target.code, WORDS_SLUG)}>
+            {t.wordsTitle}
           </NavLink>
           <NavLink to={pagePath(source, target.code, HELP_SLUG)}>
             {t.helpTitle}
@@ -98,6 +104,11 @@ export function Layout() {
         tabIndex={-1}
         aria-busy={navigation.state === "loading"}
       >
+        <div role="alert">
+          {storageProblem && (
+            <p className="notice">{t.storageProblems[storageProblem]}</p>
+          )}
+        </div>
         <Outlet />
       </main>
       <ScrollRestoration />

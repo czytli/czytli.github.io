@@ -20,6 +20,10 @@ export function HelpPage() {
       {t.voiceHelp.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      <h2>{t.dataHelpTitle}</h2>
+      {t.dataHelp.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
     </>
   );
 }

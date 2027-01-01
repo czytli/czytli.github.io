@@ -9,5 +9,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  // Some tests run in Node, without a window.
+  if (typeof window !== "undefined") window.localStorage.clear();
   vi.unstubAllGlobals();
 });

@@ -5,10 +5,12 @@ import {
   spokenText,
   type WordToken,
 } from "../content/resolve.ts";
-import type { Reading } from "../domain/reading.ts";
+import type { Reading, Sentence } from "../domain/reading.ts";
 import { useLanguages } from "../pages/useLanguages.ts";
 import { useSettings } from "../settings/settings.ts";
 import type { Speech } from "../speech/useSpeech.ts";
+import { removeWord, savedWordId, saveWord } from "../storage/data.ts";
+import { useSavedWords } from "../storage/useStorage.ts";
 import { Pronunciation } from "./Pronunciation.tsx";
 
 const GAP = 8;
@@ -17,6 +19,8 @@ interface Props {
   id: string;
   anchor: HTMLElement;
   token: WordToken;
+  /** Where the word stands in the text. */
+  sentence: Sentence;
   reading: Reading;
   speech: Speech;
   /** A pinned bubble has buttons; otherwise it is only a preview. */
@@ -31,6 +35,7 @@ export function WordBubble({
   id,
   anchor,
   token,
+  sentence,
   reading,
   speech,
   pinned,
@@ -47,6 +52,8 @@ export function WordBubble({
 
   const current = trail.at(-1)!;
   const { word } = current.token;
+  const savedId = word && savedWordId(reading, current.token.text, word.tr);
+  const isSaved = Object.hasOwn(useSavedWords(), savedId ?? "");
   const definition =
     word && settings.definitionsFirst
       ? resolveDefinition(word, reading, target)
@@ -79,11 +86,20 @@ export function WordBubble({
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [anchor, trail, pinned, settings]);
+  }, [anchor, trail, pinned, settings, isSaved]);
 
   useEffect(() => {
     if (pinned) ref.current?.focus({ preventScroll: true });
   }, [pinned, trail]);
+
+  const save = () => {
+    const def = trail.at(-2)?.token.word?.def;
+    saveWord(
+      reading,
+      current.token,
+      def ? { text: typeof def === "string" ? def : def.text } : sentence,
+    );
+  };
 
   const say = (label: string, onClick: () => void) =>
     speech.voice && (
@@ -186,6 +202,14 @@ export function WordBubble({
               {sentenceTranslation.shown
                 ? t.hideSentenceTranslation
                 : t.translateSentence}
+            </button>
+          )}
+          {savedId && (
+            <button
+              type="button"
+              onClick={() => (isSaved ? removeWord(savedId) : save())}
+            >
+              {isSaved ? `★ ${t.unsaveWord}` : `☆ ${t.saveWord}`}
             </button>
           )}
           <button type="button" aria-label={t.close} onClick={onClose}>

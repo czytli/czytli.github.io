@@ -19,9 +19,9 @@ Work on one stage at a time and do not build ahead for later stages.
   word; reading aloud; later, the user's own readings and optional sync
 - **Out of scope:** accounts, payments, ads, tracking, spaced repetition, native
   apps. No backend before stage 3
-- **Current status and next milestone:** stage 1 (reading ready-made texts) is
-  built and nothing is saved between visits. Next is stage 2 (localStorage, own
-  readings)
+- **Current status and next milestone:** stage 1 (reading ready-made texts)
+  and step 2a (saving settings, finished readings and words) are built. Next are
+  2b (own readings) and 2c (export, import, links)
 
 ## Domain
 
@@ -79,7 +79,9 @@ Before finishing a change, run `npm run format`, `npm run lint`,
 - `src/languages/<code>/`: everything specific to one target language
 - `src/i18n/`: interface texts
 - `src/pages/`, `src/components/`: the UI. `src/router.tsx` lists the routes
-- `src/speech/`: Web Speech API. `src/settings/`: settings kept in memory
+- `src/speech/`: Web Speech API. `src/settings/`: reading settings
+- `src/storage/`: data saved in the browser. `storage.ts` is the only place that
+  touches localStorage, `data.ts` defines what is saved
 - `scripts/`: content check and the Vite plugin that builds the index of readings
   and an HTML file for every address
 - `docs/prototype/`: the original prototype, for reference only
@@ -113,7 +115,7 @@ Before finishing a change, run `npm run format`, `npm run lint`,
 - There is no backend. Everything in the build is public, so never add secrets.
 - Pushing to `main` deploys to production.
 - **Privacy rules (storage, analytics, third-party requests):** no analytics and
-  no third-party requests; nothing is stored in stage 1. Some browser voices send
+  no third-party requests. User data stays in localStorage. Some browser voices send
   the text being read to their provider
 - Show data from readings only as text, never as HTML. Links must be `https:`.
 - **Accessibility target:** TODO (everything must work from the keyboard)

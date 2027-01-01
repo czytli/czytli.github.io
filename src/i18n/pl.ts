@@ -2,6 +2,7 @@ export const pl = {
   tagline:
     "Darmowa nauka języków przez czytanie. Bez kont, reklam i śledzenia.",
   listTitle: "Czytanki",
+  wordsTitle: "Moje słowa",
   helpTitle: "Jak czytać",
   createTitle: "Własna czytanka",
   sourceLanguage: "Mój język",
@@ -60,6 +61,26 @@ export const pl = {
   hideSentenceTranslation: "Ukryj tłumaczenie zdania",
   baseForm: "od:",
   noDescription: "Brak opisu tego słowa.",
+  saveWord: "Zapisz słowo",
+  unsaveWord: "Usuń z moich słów",
+  read: "Przeczytane",
+  markRead: "Oznacz jako przeczytane",
+  markUnread: "Oznacz jako nieprzeczytane",
+  wordsIntro: "Zakryj znaczenia i sprawdź się.",
+  wordsEmpty:
+    "Nie masz jeszcze zapisanych słów w tym języku. Kliknij słowo w czytance i wybierz „Zapisz słowo”.",
+  hideMeanings: "Zakryj znaczenia",
+  showMeaning: "Pokaż znaczenie",
+  removeWord: "Usuń",
+  wordRemoved: "Usunięto:",
+  undo: "Cofnij",
+  storageProblems: {
+    blocked:
+      "Przeglądarka nie pozwala zapisywać danych. Zmiany znikną po zamknięciu lub odświeżeniu strony.",
+    full: "Brak miejsca w pamięci przeglądarki. Ostatnie zmiany znikną po zamknięciu lub odświeżeniu strony. Usuń niepotrzebne słowa, żeby zwolnić miejsce.",
+    newer:
+      "Dane zapisała nowsza wersja czytli. Odśwież stronę, żeby ją wczytać. Do tego czasu zmiany nie są zapisywane.",
+  },
   factsTitle: "Co jest prawdą?",
   sources: "Źródła:",
   helpIntro:
@@ -70,6 +91,11 @@ export const pl = {
     "Część głosów (np. Google w Chrome) działa przez internet: przeglądarka wysyła wtedy czytany tekst do ich dostawcy.",
     "Windows, macOS, Android i iOS: dodaj język w ustawieniach mowy lub zamiany tekstu na mowę.",
     "Linux: Chrome ma zwykle własne głosy, a Firefox potrzebuje programu speech-dispatcher i głosu, np. RHVoice.",
+  ],
+  dataHelpTitle: "Twoje dane",
+  dataHelp: [
+    "Ustawienia, przeczytane czytanki i zapisane słowa są tylko w tej przeglądarce. Czytli nigdzie ich nie wysyła.",
+    "Znikną, gdy wyczyścisz dane przeglądarki. Safari może je też usunąć, gdy długo nie odwiedzasz strony.",
   ],
   createNotice:
     "Ta funkcja nie jest jeszcze dostępna. Nie można jeszcze wczytać własnej czytanki, ale możesz już poznać format i przygotować tekst.",

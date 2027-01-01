@@ -3,7 +3,13 @@ import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { MESSAGES } from "../src/i18n/index.ts";
 import { SOURCE_CODES, TARGET_LANGUAGES } from "../src/languages/index.ts";
-import { CREATE_SLUG, HELP_SLUG, listPath, pagePath } from "../src/routes.ts";
+import {
+  CREATE_SLUG,
+  HELP_SLUG,
+  listPath,
+  pagePath,
+  WORDS_SLUG,
+} from "../src/routes.ts";
 import { CONTENT_DIR, readContent, summarize } from "./content-files.ts";
 
 const MODULE_ID = "virtual:readings";
@@ -80,6 +86,7 @@ export function readings(directory = CONTENT_DIR): Plugin {
         for (const { code } of TARGET_LANGUAGES) {
           const page = (slug: string) => pagePath(source, code, slug);
           write(listPath(source, code), source, t.listTitle, t.tagline);
+          write(page(WORDS_SLUG), source, t.wordsTitle, t.tagline);
           write(page(HELP_SLUG), source, t.helpTitle, t.tagline);
           write(page(CREATE_SLUG), source, t.createTitle, t.tagline);
         }
